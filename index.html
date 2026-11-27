@@ -745,7 +745,7 @@ const claveNum = v => limpio(v).toUpperCase();
    se deducen. El cruce es por HOMOLOGADO, la misma llave del acumulado.
    ============================================================== */
 let RANKINGS = null;                 // Map homologado -> {meses:Map('2026-07'->rank), ultimo, mesUltimo}
-const LLAVE_RK = 'tp_rank_v1';
+const LLAVE_RK = 'tp_rank_v2';   // v2: trae números alternos por fila
 
 const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio',
                      'julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -767,6 +767,7 @@ function mesDeEncabezado(txt){
    distintos momentos; RANKING ENTRENAMIENTO en la 1). Se revisan las
    primeras filas y se usa la primera que sí tenga columnas de RANKING
    por mes — así no importa si se vuelve a mover. */
+const letraAIndiceRk = l => { let n=0; for(const ch of String(l).toUpperCase()) n = n*26 + ch.charCodeAt(0)-64; return n-1; };
 async function mapaColumnas(hoja){
   const t = await consultar('select * limit 8', hoja, 30, 0);
   const filas = t.rows || [];
@@ -774,12 +775,13 @@ async function mapaColumnas(hoja){
   for(let f = 0; f < filas.length; f++){
     const celdas = (filas[f] && filas[f].c) || [];
     let colClave = '', colNombre = '';
-    const meses = [];
+    const meses = [], colsAlias = [];
     celdas.forEach((c,i)=>{
       const txt = c && (c.v!=null ? String(c.v) : (c.f||''));
       if(!txt) return;
       const n = norm(txt);
       if(!colClave && n === 'homologado') colClave = letra(i);
+      else if(/numero|empleado sf|no\.? ?empleado/.test(n) && n !== 'empleado') colsAlias.push({l:letra(i), i});
       if(!colNombre && n === 'empleado') colNombre = letra(i);
       const m = mesDeEncabezado(txt);
       if(m) meses.push({letra:letra(i), mes:m.mes, anio:m.anio, orden:m.anio*100+m.mes});
@@ -787,21 +789,27 @@ async function mapaColumnas(hoja){
     if(!meses.length) continue;      // esta fila no es la de encabezados, seguir buscando
     if(!colClave) colClave = 'A';    // RANKING ENTRENAMIENTO no rotula la columna del número
     meses.sort((a,b)=>a.orden-b.orden);
-    return {colClave, colNombre, meses, filaEnc: f+1};
+    /* Solo las columnas de número que están antes del primer mes (las de identificación) */
+    const primerMes = Math.min(...meses.map(m=>letraAIndiceRk(m.letra)));
+    const alias = colsAlias.filter(a=>a.i < primerMes && a.l !== colClave).map(a=>a.l).slice(0,3);
+    return {colClave, colNombre, colsAlias: alias, meses, filaEnc: f+1};
   }
   throw new Error('no se encontraron columnas de RANKING por mes');
 }
 
 async function leerPestanaRanking(hoja){
-  const {colClave, colNombre, meses, filaEnc} = await mapaColumnas(hoja);
-  const cols = [colClave].concat(colNombre?[colNombre]:[]).concat(meses.map(m=>m.letra));
+  const {colClave, colNombre, colsAlias, meses, filaEnc} = await mapaColumnas(hoja);
+  /* Orden: homologado, nombre (o vacío), números alternos, meses */
+  const cols = [colClave].concat(colNombre?[colNombre]:[]).concat(colsAlias).concat(meses.map(m=>m.letra));
   const t = await consultar('select '+cols.join(',')+' offset '+filaEnc,
                             hoja, 40, 0);
-  const base = colNombre ? 2 : 1;
+  const iNombre = colNombre ? 1 : -1;
+  const iAlias = colNombre ? 2 : 1;
+  const base = iAlias + colsAlias.length;
   const salida = [];
   (t.rows||[]).forEach(r=>{
     const c = r.c || [];
-    const dato = i => { const x=c[i]; if(!x) return ''; return limpio(x.v!=null ? x.v : (x.f||'')); };
+    const dato = i => { const x=c[i]; if(!x || i<0) return ''; return limpio(x.v!=null ? x.v : (x.f||'')); };
     const clave = claveNum(dato(0));
     if(!clave) return;
     const porMes = [];
@@ -809,21 +817,34 @@ async function leerPestanaRanking(hoja){
       const v = dato(base+i);
       if(v && v !== '-') porMes.push([m.anio+'-'+String(m.mes+1).padStart(2,'0'), v.toUpperCase()]);
     });
-    if(porMes.length) salida.push([clave, dato(1), porMes]);
+    /* Otros números de la misma fila (SF, TGS…): solo los que sí son número */
+    const alias = colsAlias.map((_,k)=>llavePersona(dato(iAlias+k)))
+                           .filter(a=>/^\d{5,}$/.test(a) && a !== llavePersona(clave));
+    if(porMes.length) salida.push([clave, dato(iNombre), porMes, alias]);
   });
   return salida;
 }
 
+/* Respaldo cuando el homologado de PLANTILLA no coincide con el de RANKING
+   (otro número, vacío o con formato distinto): se busca por los demás
+   números de la fila y, al final, por nombre completo. */
+let RK_ALIAS = new Map(), RK_NOMBRE = new Map();
 function armarRankings(lista){
-  const m = new Map();
-  lista.forEach(([clave, nombre, porMes])=>{
+  const m = new Map(), alias = new Map(), porNombre = new Map();
+  lista.forEach(([clave, nombre, porMes, otros])=>{
     const meses = new Map(porMes);
     /* El último mes con dato es el ranking vigente */
     const claves = [...meses.keys()].sort();
     const ult = claves[claves.length-1];
-    m.set(clave, {meses, ultimo: meses.get(ult), mesUltimo: ult, nombre});
+    const r = {meses, ultimo: meses.get(ult), mesUltimo: ult, nombre};
+    m.set(clave, r);
+    alias.set(llavePersona(clave), r);
+    (otros||[]).forEach(a=>alias.set(a, r));
+    if(nombre) porNombre.set(norm(nombre), r);
   });
-  RANKINGS = m;
+  /* Un alias nunca le gana a un homologado real de otra persona */
+  m.forEach((r,k)=>alias.set(llavePersona(k), r));
+  RANKINGS = m; RK_ALIAS = alias; RK_NOMBRE = porNombre;
   return m;
 }
 
@@ -856,7 +877,15 @@ async function cargarRankings(){
   return armarRankings(lista);
 }
 
-const rkDe = p => RANKINGS && RANKINGS.get(claveNum((p && (p.homologado||p.numero))||''));
+function rkDe(p){
+  if(!RANKINGS || !p) return undefined;
+  const k = claveNum(p.homologado||p.numero||'');
+  return RANKINGS.get(k)
+      || RK_ALIAS.get(llavePersona(k))
+      || (p.numero && RK_ALIAS.get(llavePersona(p.numero)))
+      || (p.nombre && RK_NOMBRE.get(norm(p.nombre)))
+      || undefined;
+}
 /* Sirve tanto para una persona del directorio como para una fila del acumulado:
    ambas traen homologado */
 
@@ -2784,12 +2813,22 @@ $('btnSalir').onclick = salir;
 $('btnCSV').onclick = descargarCSV;
 $('btnRefrescar').onclick = async ()=>{
   /* El ranking también se vuelve a leer de la hoja, no de la copia guardada */
-  RK_FORZAR = true;
-  if(ALCANCE!=='equipo' && ALCANCE!=='lista') await cargarRankings().catch(()=>{});
-  if(ALCANCE==='equipo' || ALCANCE==='lista'){ EQ_FILAS=[]; GRUPOS=null; DIRECTORIO=null; CARGA_EQ='no';
-    localStorage.removeItem(LLAVE_DIR);
-    if(USUARIO) localStorage.removeItem('tp_eq_'+USUARIO.numero);
-    if(ALCANCE==='lista'){ armarGrupos().then(()=>{ pintarListaGente(); cargarEquipo(); }); } else cargarEquipo(); } else if(EMPLEADO) verA(EMPLEADO,{silencioso:true}); };
+  const btn = $('btnRefrescar');
+  if(btn.disabled) return;
+  const texto = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Actualizando…';
+  try{
+    RK_FORZAR = true;
+    await cargarRankings().catch(()=>{});
+    if(ALCANCE==='equipo' || ALCANCE==='lista'){ EQ_FILAS=[]; GRUPOS=null; DIRECTORIO=null; CARGA_EQ='no';
+      localStorage.removeItem(LLAVE_DIR);
+      if(USUARIO) localStorage.removeItem('tp_eq_'+USUARIO.numero);
+      if(ALCANCE==='lista'){ await armarGrupos(); pintarListaGente(); cargarEquipo(); } else cargarEquipo(); }
+    else if(EMPLEADO) await verA(EMPLEADO,{silencioso:true});
+  }finally{
+    btn.disabled = false; btn.textContent = texto;
+  }
+};
 $('btnCalcEquipo').onclick = ()=>{ marcarActividad(); mostrarEquipo(); };
 $('btnAtras').onclick = subirNivel;
 $('btnAccesos').onclick = ()=>{ marcarActividad(); mostrarAccesos(); };
