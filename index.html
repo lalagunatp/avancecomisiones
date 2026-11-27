@@ -827,10 +827,17 @@ function armarRankings(lista){
   return m;
 }
 
+/* La copia guardada dura poco: la hoja se corrige a mano (VoBo, ajustes) y
+   antes duraba 12 h, así que un cambio de ranking tardaba medio día en
+   verse aunque se usara "Actualizar datos". Ese botón ahora fuerza la
+   lectura (RK_FORZAR); la copia vieja solo se usa si la hoja no responde. */
+const VIGENCIA_RK_MS = 30*60*1000;
+let RK_FORZAR = false;
 async function cargarRankings(){
-  if(RANKINGS) return RANKINGS;
+  if(RANKINGS && !RK_FORZAR) return RANKINGS;
+  const forzar = RK_FORZAR; RK_FORZAR = false;
   const guardado = leerJSON(LLAVE_RK);
-  if(guardado && guardado.lista && guardado.lista.length && (Date.now()-guardado.ts) < 12*3600*1000){
+  if(!forzar && guardado && guardado.lista && guardado.lista.length && (Date.now()-guardado.ts) < VIGENCIA_RK_MS){
     return armarRankings(guardado.lista);
   }
   /* Las dos pestañas al mismo tiempo. La de entrenamiento se aplica
@@ -2775,7 +2782,11 @@ $('btnGuardarPin').onclick = guardarPinNuevo;
 $('pinNuevo2').addEventListener('keydown',e=>{ if(e.key==='Enter') $('btnGuardarPin').click(); });
 $('btnSalir').onclick = salir;
 $('btnCSV').onclick = descargarCSV;
-$('btnRefrescar').onclick = ()=>{ if(ALCANCE==='equipo' || ALCANCE==='lista'){ EQ_FILAS=[]; GRUPOS=null; DIRECTORIO=null; CARGA_EQ='no';
+$('btnRefrescar').onclick = async ()=>{
+  /* El ranking también se vuelve a leer de la hoja, no de la copia guardada */
+  RK_FORZAR = true;
+  if(ALCANCE!=='equipo' && ALCANCE!=='lista') await cargarRankings().catch(()=>{});
+  if(ALCANCE==='equipo' || ALCANCE==='lista'){ EQ_FILAS=[]; GRUPOS=null; DIRECTORIO=null; CARGA_EQ='no';
     localStorage.removeItem(LLAVE_DIR);
     if(USUARIO) localStorage.removeItem('tp_eq_'+USUARIO.numero);
     if(ALCANCE==='lista'){ armarGrupos().then(()=>{ pintarListaGente(); cargarEquipo(); }); } else cargarEquipo(); } else if(EMPLEADO) verA(EMPLEADO,{silencioso:true}); };
