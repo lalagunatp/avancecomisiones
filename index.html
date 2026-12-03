@@ -133,6 +133,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .hojaPago .fuentePago{margin-top:14px;padding:11px 13px;border-radius:10px;border:1px solid var(--linea);background:var(--panel2);font-size:.82rem;line-height:1.45;color:var(--tenue)}
 .hojaPago .fuentePago b{color:var(--texto)}
 
+/* ---------- Carga del archivo de comisiones (solo administradores) ---------- */
+.btnCarga{width:100%;padding:13px;border-radius:10px;background:transparent;color:var(--cielo);border:1px dashed var(--cielo);font-weight:800;font-size:.95rem;margin-bottom:14px}
+.btnCarga small{display:block;font-weight:600;font-size:.74rem;color:var(--tenue);margin-top:2px}
+.hojaPago .paso2{margin-top:12px;padding:11px 13px;border-radius:10px;border:1px solid var(--linea);background:var(--panel2);font-size:.86rem;line-height:1.45}
+.hojaPago .paso2 b{font-family:var(--num)}
+.hojaPago .paso2 .t{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--tenue);font-weight:800;margin-bottom:3px}
+.hojaPago .paso2.ok{border-color:var(--menta);background:rgba(37,208,125,.10)}
+.hojaPago .paso2.mal{border-color:var(--coral);background:rgba(255,138,112,.10);color:var(--coralTxt)}
+.hojaPago .archivo{font-family:var(--num);font-size:.8rem;color:var(--tenue);word-break:break-all;margin-top:4px}
+
 /* ---------- Resumen de equipo ---------- */
 .total.com .cifra{color:var(--menta)}
 .total.nocom .cifra{color:var(--ambar)}
@@ -432,6 +442,13 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
   <div class="cargaTop oculto" id="avisoCarga"></div>
 
   <div class="viendo oculto" id="viendo"></div>
+
+  <button class="btnCarga oculto" id="btnCarga">⬆ Cargar archivo de comisiones
+    <small>Excel de Comisiones: ACUMULADO COMISIONES y DESGLOSE DEL PAGO</small></button>
+  <input type="file" id="archivoCarga" class="oculto" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+  <div class="velo oculto" id="veloCarga" role="dialog" aria-modal="true" aria-labelledby="titCarga">
+    <div class="hojaPago" id="hojaCarga"></div>
+  </div>
 
   <button class="btn sec oculto" id="btnAtras" style="margin-bottom:12px">‹ Volver</button>
   <button class="btnDesglose oculto" id="btnDesglose"><span id="txtDesglose">Ver el desglose de mi pago</span>
@@ -1868,6 +1885,208 @@ function cerrarDesglose(){
   $('btnDesglose').focus();
 }
 
+/* ==============================================================
+   CARGA DEL ARCHIVO DE COMISIONES (solo administradores)
+   El Excel se lee AQUÍ, en el navegador (SheetJS, se descarga solo
+   cuando alguien carga un archivo). Se toman dos hojas:
+   - ACUMULADO COMISIONES: solo renglones con DISTRITO DEL VENDEDOR
+     (columna AC) = LA LAGUNA. El backend los pone arriba en COMISIONES
+     y quita de abajo los repetidos (OPORTUNIDAD + CUENTA + HOMOLOGADO).
+   - DESGLOSE DEL PAGO: sustituye la pestaña DESGLOCE DEL PAGO.
+   Fechas viajan como {d:[año,mes,día]} para que lleguen como fecha.
+   ============================================================== */
+const URL_SHEETJS = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+const DISTRITO_CARGA = 'la laguna';
+let LECTOR_EXCEL = null, CARGA_LISTA = null;
+
+function lectorExcel(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(!LECTOR_EXCEL) LECTOR_EXCEL = new Promise((ok, mal)=>{
+    const s = document.createElement('script');
+    s.src = URL_SHEETJS;
+    s.onload = ()=> window.XLSX ? ok(window.XLSX) : mal(new Error('No se pudo preparar el lector de Excel.'));
+    s.onerror = ()=>{ LECTOR_EXCEL = null; s.remove(); mal(new Error('No se pudo descargar el lector de Excel. Revisa tu conexión.')); };
+    document.head.appendChild(s);
+  });
+  return LECTOR_EXCEL;
+}
+
+function valorCelda(X, cel){
+  if(!cel || cel.v==null || cel.t==='e' || cel.t==='z') return '';
+  if(cel.t==='d'){ const d = cel.v; return {d:[d.getFullYear(), d.getMonth()+1, d.getDate()]}; }
+  if(cel.t==='n' && cel.z && X.SSF.is_date(cel.z)){
+    if(cel.v < 1) return '00/01/1900';                 // "todavía no hay fecha", igual que en el Excel
+    const p = X.SSF.parse_date_code(cel.v);
+    return p ? {d:[p.y, p.m, p.d]} : cel.v;
+  }
+  return cel.v;
+}
+
+/* La hoja como tabla desde A1 (respeta posiciones: B3 sigue siendo B3).
+   El tamaño sale de las celdas que sí tienen algo, no de !ref, que en
+   archivos con formato puede llegar a la fila un millón. */
+function hojaComoFilas(X, ws){
+  let maxR = -1, maxC = -1;
+  Object.keys(ws).forEach(k=>{
+    if(k[0]==='!') return;
+    const cel = ws[k];
+    if(!cel || cel.v==null || cel.v==='') return;
+    const a = X.utils.decode_cell(k);
+    if(a.r > maxR) maxR = a.r;
+    if(a.c > maxC) maxC = a.c;
+  });
+  const filas = [];
+  for(let r=0; r<=maxR; r++){
+    const fila = [];
+    for(let c=0; c<=maxC; c++) fila.push(valorCelda(X, ws[X.utils.encode_cell({r, c})]));
+    filas.push(fila);
+  }
+  return filas;
+}
+
+const buscarHoja = (wb, re) => wb.SheetNames.find(n => re.test(norm(n).replace('desgloce','desglose')));
+
+async function leerArchivoComisiones(archivo){
+  const X = await lectorExcel();
+  let wb;
+  try{ wb = X.read(await archivo.arrayBuffer(), {type:'array', cellNF:true, cellDates:false}); }
+  catch(e){
+    if(/password|encrypt|protect|cfb/i.test(String(e && e.message)))
+      throw new Error('El archivo está protegido (contraseña o etiqueta de confidencialidad con cifrado). Ábrelo en Excel, guarda una copia sin protección y carga esa copia.');
+    throw new Error('No se pudo leer el archivo. Verifica que sea el Excel de comisiones (.xlsx).');
+  }
+  const nAcum = buscarHoja(wb, /^acumulado comisiones$/);
+  const nDesg = buscarHoja(wb, /^desglose del pago$/);
+  const faltan = [!nAcum && 'ACUMULADO COMISIONES', !nDesg && 'DESGLOSE DEL PAGO'].filter(Boolean);
+  if(faltan.length) throw new Error('Al archivo le falta la hoja '+faltan.join(' y la hoja ')+'. Hojas que trae: '+wb.SheetNames.join(', ')+'.');
+
+  /* ACUMULADO: encabezados en la primera fila que empiece con OPORTUNIDAD */
+  const acum = hojaComoFilas(X, wb.Sheets[nAcum]);
+  const iEnc = acum.slice(0,10).findIndex(r => /^oportunidad/.test(norm(r[0])));
+  if(iEnc < 0) throw new Error('En ACUMULADO COMISIONES no se encontró el encabezado OPORTUNIDAD en la columna A.');
+  const encabezados = acum[iEnc].map(v => String(v==null?'':v).replace(/\s+/g,' ').trim());
+  let cDist = encabezados.map(norm).indexOf('distrito del vendedor');
+  if(cDist < 0) cDist = 28;                                    // AC
+  const cuerpo = acum.slice(iEnc+1).filter(r => r.some(v => v!==''));
+  const deAqui = cuerpo.filter(r => norm(r[cDist]) === DISTRITO_CARGA);
+
+  const desg = hojaComoFilas(X, wb.Sheets[nDesg]);
+  const b3 = desg[2] && desg[2][1];
+  const desgAqui = desg.filter(r => norm(r[21]) === DISTRITO_CARGA).length;   // columna V
+
+  return {
+    archivo: archivo.name,
+    acumulado: {encabezados, filas: deAqui},
+    desglose: {filas: desg},
+    resumen: {acumTotal: cuerpo.length, acumAqui: deAqui.length,
+              desgFilas: desg.length, desgAqui, desgTitulo: typeof b3==='string' ? b3 : ''}
+  };
+}
+
+function abrirCarga(){
+  marcarActividad();
+  $('archivoCarga').value = '';
+  $('archivoCarga').click();
+}
+
+function cerrarCarga(){
+  if($('hojaCarga').dataset.ocupado==='1') return;     // no se cierra a media carga
+  $('veloCarga').classList.add('oculto');
+  CARGA_LISTA = null;
+  $('btnCarga').focus();
+}
+
+function pintarCarga(cuerpo, botones){
+  $('veloCarga').classList.remove('oculto');
+  $('hojaCarga').innerHTML = '<div class="tit" id="titCarga">Cargar archivo de comisiones</div>' + cuerpo
+    + '<div style="display:flex;gap:8px;margin-top:4px">'+botones+'</div>';
+  const c = $('btnCargaCerrar'), s = $('btnCargaSi');
+  if(c) c.onclick = cerrarCarga;
+  if(s) s.onclick = enviarCarga;
+  (s || c) && (s || c).focus();
+}
+
+async function archivoElegido(){
+  const archivo = $('archivoCarga').files[0];
+  if(!archivo) return;
+  marcarActividad();
+  CARGA_LISTA = null;
+  pintarCarga('<div class="archivo">'+esc(archivo.name)+'</div>'
+    + '<div class="cargando"><span class="punto"></span> Leyendo el archivo…</div>', '');
+  let datos;
+  try{ datos = await leerArchivoComisiones(archivo); }
+  catch(e){
+    pintarCarga('<div class="archivo">'+esc(archivo.name)+'</div><div class="paso2 mal">'+esc(e.message)+'</div>',
+      '<button class="btn sec" id="btnCargaCerrar">Cerrar</button>');
+    return;
+  }
+  const r = datos.resumen;
+  const nada = !r.acumAqui || !r.desgAqui;
+  CARGA_LISTA = nada ? null : datos;
+  pintarCarga('<div class="archivo">'+esc(archivo.name)+'</div>'
+    + '<div class="paso2'+(nada?' mal':'')+'"><div class="t">ACUMULADO COMISIONES → COMISIONES</div>'
+    +   '<b>'+r.acumAqui.toLocaleString('es-MX')+'</b> renglones de LA LAGUNA (de '+r.acumTotal.toLocaleString('es-MX')+' en el archivo). '
+    +   (!r.acumAqui ? 'No hay renglones de LA LAGUNA en la columna AC.' : 'Lo más reciente queda arriba y se quitan de abajo los repetidos (mismas columnas A, B y C).')+'</div>'
+    + '<div class="paso2'+(!r.desgAqui?' mal':'')+'"><div class="t">DESGLOSE DEL PAGO → DESGLOCE DEL PAGO</div>'
+    +   '<b>'+r.desgAqui.toLocaleString('es-MX')+'</b> personas de LA LAGUNA (columna V). '
+    +   (r.desgTitulo ? esc(r.desgTitulo)+'. ' : '')
+    +   (!r.desgAqui ? 'No hay nada que cargar.' : 'Sustituye la pestaña completa; los demás distritos quedan fuera.')+'</div>'
+    + '<div class="pie-nota" style="margin-top:10px">Se modifica el archivo BASE LA LAGUNA 2026. Revisa que sea el archivo correcto.</div>',
+    '<button class="btn sec" id="btnCargaCerrar">Cancelar</button>'
+    + (nada ? '' : '<button class="btn" id="btnCargaSi">Cargar a la BASE</button>'));
+}
+
+async function enviarCarga(){
+  const datos = CARGA_LISTA;
+  if(!datos) return;
+  const hoja = $('hojaCarga');
+  hoja.dataset.ocupado = '1';
+  pintarCarga('<div class="archivo">'+esc(datos.archivo)+'</div>'
+    + '<div class="cargando"><span class="punto"></span> Guardando en la BASE… puede tardar un par de minutos. No cierres la app.</div>', '');
+  const vivo = setInterval(marcarActividad, 60000);        // que no se cierre la sesión mientras espera
+  const ctrl = new AbortController();
+  const reloj = setTimeout(()=>ctrl.abort(), 6*60000);
+  let r;
+  try{
+    const resp = await fetch(URL_BACKEND, {
+      method:'POST', redirect:'follow', signal:ctrl.signal,
+      headers:{'Content-Type':'text/plain;charset=utf-8'},        // sin preflight de CORS
+      body: JSON.stringify({accion:'cargarComisiones', token:TOKEN, archivo:datos.archivo,
+                            acumulado:datos.acumulado, desglose:datos.desglose})
+    });
+    r = await resp.json();
+  }catch(e){
+    r = {ok:false, error: e && e.name==='AbortError'
+      ? 'El servidor tardó demasiado. Revisa la pestaña CARGAS de la BASE antes de volver a intentar.'
+      : 'No se pudo enviar el archivo. Revisa tu conexión y vuelve a intentar.'};
+  }finally{
+    clearInterval(vivo); clearTimeout(reloj);
+    hoja.dataset.ocupado = '';
+  }
+  CARGA_LISTA = null;
+  marcarActividad();
+  if(!r || !r.ok){
+    let msg = (r && r.error) || 'No se pudo cargar el archivo.';
+    if(/sesi[oó]n/i.test(msg)) msg = 'Tu sesión se venció. Sal, vuelve a entrar y carga el archivo de nuevo.';
+    pintarCarga('<div class="archivo">'+esc(datos.archivo)+'</div><div class="paso2 mal">'+esc(msg)+'</div>',
+      '<button class="btn sec" id="btnCargaCerrar">Cerrar</button>');
+    return;
+  }
+  DESGLOSES.clear();                     // el desglose nuevo se vuelve a pedir
+  const c = r.comisiones || {}, d = r.desglose || {};
+  const n = v => Number(v||0).toLocaleString('es-MX');
+  pintarCarga('<div class="archivo">'+esc(datos.archivo)+'</div>'
+    + '<div class="paso2 ok"><div class="t">COMISIONES</div>'
+    +   '<b>'+n(c.nuevas)+'</b> renglones cargados arriba · <b>'+n(c.quitadas)+'</b> repetidos quitados · <b>'+n(c.total)+'</b> en total.'
+    +   (c.sinPareja && c.sinPareja.length ? '<div style="margin-top:6px;color:var(--ambar)">Columnas que no venían con el mismo nombre (se tomaron por posición): '+esc(c.sinPareja.join(', '))+'</div>' : '')
+    + '</div>'
+    + '<div class="paso2 ok"><div class="t">DESGLOCE DEL PAGO</div>'
+    +   '<b>'+n(d.personas)+'</b> personas de LA LAGUNA (de '+n(d.enArchivo)+' en el archivo)'
+    +   (d.fecha ? ' · pago: '+esc(d.fecha) : '')+'.</div>'
+    + '<div class="pie-nota" style="margin-top:10px">Listo. Usa <b>Actualizar datos</b> para ver la información nueva.</div>',
+    '<button class="btn" id="btnCargaCerrar">Cerrar</button>');
+}
+
 function pintarPermisos(){
   const ajeno = USUARIO && CLAVE !== USUARIO.numero;
   const caja = $('viendo');
@@ -2814,7 +3033,8 @@ async function intentarEntrar(){
     return;
   }
   TOKEN = r.token;
-  USUARIO = {numero:r.numero, nombre:r.nombre, distrito:r.distrito, posicion:r.posicion, homologado:r.homologado};
+  USUARIO = {numero:r.numero, nombre:r.nombre, distrito:r.distrito, posicion:r.posicion, homologado:r.homologado,
+             puedeCargar:!!r.puedeCargar};
   EMPLEADO = USUARIO; CLAVE = USUARIO.numero;
   if(r.debeCambiarPin){ mostrarPasoNuevoPin(); return; }
   continuarDespuesDeEntrar();
@@ -2846,6 +3066,7 @@ function continuarDespuesDeEntrar(){
   cargarRankings().catch(()=>{});      // ranking vigente y metas del bono
   registrarEntrada(emp);              // queda el rastro de quién entró y cuándo
   abrirTablero();
+  $('btnCarga').classList.toggle('oculto', !emp.puedeCargar);
   marcarActividad();
   if(puedeVerEquipo(emp)){                 // jefe: inicio ligero y cálculo en 2º plano
     FOCO = emp; RUTA = [];
@@ -2879,8 +3100,9 @@ function salir(porTiempo){
   mostrarPasoNumero();
   $('viendo').classList.add('oculto');
   $('avisoCarga').classList.add('oculto');
-  ['btnCalcEquipo','btnAccesos','btnAtras','rotuloGente','listaGente','btnDesglose','veloPago'].forEach(i=>$(i).classList.add('oculto'));
+  ['btnCalcEquipo','btnAccesos','btnAtras','rotuloGente','listaGente','btnDesglose','veloPago','btnCarga','veloCarga'].forEach(i=>$(i).classList.add('oculto'));
   $('hojaPago').innerHTML=''; DESGLOSES.clear();
+  $('hojaCarga').innerHTML=''; CARGA_LISTA=null;
   $('resumenAccesos').classList.add('oculto'); $('listaAccesos').innerHTML='';
   document.querySelector('.grafica').classList.remove('oculto');
   document.querySelector('.conmutador').classList.remove('oculto');
@@ -2945,6 +3167,10 @@ $('pinNuevo2').addEventListener('keydown',e=>{ if(e.key==='Enter') $('btnGuardar
 $('btnSalir').onclick = salir;
 $('btnCSV').onclick = descargarCSV;
 $('btnDesglose').onclick = abrirDesglose;
+$('btnCarga').onclick = abrirCarga;
+$('archivoCarga').addEventListener('change', archivoElegido);
+$('veloCarga').addEventListener('click', e=>{ if(e.target===$('veloCarga')) cerrarCarga(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('veloCarga').classList.contains('oculto')) cerrarCarga(); });
 $('veloPago').addEventListener('click', e=>{ if(e.target===$('veloPago')) cerrarDesglose(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('veloPago').classList.contains('oculto')) cerrarDesglose(); });
 $('btnRefrescar').onclick = async ()=>{
