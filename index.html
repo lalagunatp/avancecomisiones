@@ -99,6 +99,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .viendo b{color:var(--texto);font-weight:800}
 .viendo button{background:transparent;border:1px solid var(--magenta);color:#FFD3E4;border-radius:8px;padding:7px 12px;font-size:.8rem;white-space:nowrap}
 
+/* ---------- Desglose del pago de la semana ---------- */
+.btnDesglose{width:100%;padding:14px;border-radius:10px;background:var(--panel2);color:var(--texto);border:1px solid var(--violeta);font-weight:800;font-size:1rem;margin-bottom:14px}
+.btnDesglose small{display:block;font-weight:600;font-size:.76rem;color:var(--tenue);margin-top:2px}
+.velo{position:fixed;inset:0;z-index:50;background:rgba(10,6,24,.78);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media (min-width:560px){ .velo{align-items:center} }
+.hojaPago{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:18px}
+.hojaPago .tit{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--tenue);font-weight:800}
+.hojaPago .fecha{font-size:1.15rem;font-weight:800;color:var(--ambar);margin-top:4px}
+.hojaPago .quien{margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
+.hojaPago .quien .nom{font-weight:800;line-height:1.25}
+.hojaPago .quien .num{font-family:var(--num);color:var(--tenue);font-weight:700}
+.hojaPago .quien .meta{font-size:.85rem;color:var(--tenue);margin-top:3px}
+.hojaPago .quien .rank{margin-top:8px}
+.hojaPago .conceptos{margin-top:14px;border-top:1px solid var(--linea)}
+.hojaPago .concepto{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:.92rem}
+.hojaPago .concepto b{font-family:var(--num);white-space:nowrap}
+.hojaPago .concepto.neg b{color:var(--magenta)}
+.hojaPago .totalPago{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;padding:13px;border-radius:10px;background:rgba(37,208,125,.12);border:1px solid var(--menta)}
+.hojaPago .totalPago span{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.hojaPago .totalPago b{font-family:var(--num);font-size:1.35rem;color:var(--menta)}
+.hojaPago .vacio{margin-top:14px}
+
 /* ---------- Resumen de equipo ---------- */
 .total.com .cifra{color:var(--menta)}
 .total.nocom .cifra{color:var(--ambar)}
@@ -398,6 +420,11 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
   <div class="viendo oculto" id="viendo"></div>
 
   <button class="btn sec oculto" id="btnAtras" style="margin-bottom:12px">‹ Volver</button>
+  <button class="btnDesglose oculto" id="btnDesglose"><span id="txtDesglose">Ver el desglose de mi pago</span>
+    <small>Lo que se paga esta semana, concepto por concepto</small></button>
+  <div class="velo oculto" id="veloPago" role="dialog" aria-modal="true" aria-labelledby="titPago">
+    <div class="hojaPago" id="hojaPago"></div>
+  </div>
   <button class="btnEquipo oculto" id="btnCalcEquipo"><span id="txtCalcEquipo">Ver resultados de mi equipo</span>
     <span class="estadoCalc" id="estadoCalc"></span></button>
   <button class="btn sec oculto" id="btnAccesos" style="margin:-6px 0 14px">Quién ha entrado a la app</button>
@@ -1734,6 +1761,88 @@ function encabezado(sello){
   $('vRank').innerHTML = (propio && rkAhora)
       ? '<span class="rank '+claseRank(rkAhora)+'">Ranking actual: '+esc(rkAhora)+'</span>' : '';
   $('vActualizado').textContent = sello ? 'Datos al '+sello : '';
+  botonDesglose();
+}
+
+/* ==============================================================
+   DESGLOSE DEL PAGO DE LA SEMANA  (pestaña DESGLOCE DEL PAGO)
+   El backend busca a la persona por cualquiera de sus números y
+   regresa solo sus conceptos distintos de $0, el total y la fecha
+   de pago (B3). Solo aparece en la vista de una persona: la propia,
+   o la de alguien del equipo cuando un jefe entra a verlo.
+   ============================================================== */
+const pesosCts = n => (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const DESGLOSES = new Map();   // número -> respuesta del backend, mientras dure la sesión
+
+function botonDesglose(){
+  const ver = ALCANCE==='mi' && !!EMPLEADO;
+  $('btnDesglose').classList.toggle('oculto', !ver);
+  if(!ver) return;
+  const propio = !USUARIO || EMPLEADO.numero===USUARIO.numero;
+  $('txtDesglose').textContent = propio ? 'Ver el desglose de mi pago'
+                                        : 'Ver el desglose del pago de '+nombreCorto(EMPLEADO);
+}
+
+async function abrirDesglose(){
+  marcarActividad();
+  const emp = EMPLEADO;
+  if(!emp) return;
+  $('veloPago').classList.remove('oculto');
+  $('hojaPago').innerHTML = '<div class="tit" id="titPago">Desglose del pago</div>'
+    + '<div class="cargando"><span class="punto"></span> Consultando el desglose…</div>';
+  let r = DESGLOSES.get(emp.numero);
+  if(!r){
+    try{
+      [r] = await Promise.all([
+        llamarBackend({accion:'desglosePago', token:TOKEN, numero:emp.numero}, 30),
+        cargarRankings().catch(()=>{})          // para mostrar el ranking vigente
+      ]);
+    }catch(e){ r = {ok:false, error:'No se pudo consultar el desglose. Revisa tu señal y vuelve a intentar.'}; }
+    if(r && r.ok) DESGLOSES.set(emp.numero, r);
+  }
+  if(EMPLEADO!==emp || $('veloPago').classList.contains('oculto')) return;   // se cerró o cambió de persona
+  pintarDesglose(emp, r);
+}
+
+function pintarDesglose(emp, r){
+  const propio = !USUARIO || emp.numero===USUARIO.numero;
+  const cerrar = '<button class="btn sec" id="btnCerrarPago">Cerrar</button>';
+  let h = '<div class="tit" id="titPago">Desglose del pago</div>';
+  if(!r || !r.ok){
+    let msg = (r && r.error) || 'No se pudo consultar el desglose.';
+    if(/acci[oó]n desconocida/i.test(msg)) msg = 'El desglose todavía no está disponible. Intenta más tarde.';
+    if(/sesi[oó]n/i.test(msg)) msg = 'Tu sesión se venció. Sal y vuelve a entrar.';
+    $('hojaPago').innerHTML = h + '<div class="vacio">'+esc(msg)+'</div>' + cerrar;
+  }else{
+    const rk = ultimoRanking(emp) || '';
+    h += (r.fecha ? '<div class="fecha">Fecha de pago: '+esc(r.fecha)+'</div>' : '')
+       + '<div class="quien">'
+       +   '<div class="nom">'+esc(r.nombre||emp.nombre)+' <span class="num">- '+esc(r.numero||emp.numero)+'</span></div>'
+       +   '<div class="meta">Distrito: <b>'+esc(r.distrito||emp.distrito||'—')+'</b></div>'
+       +   '<div class="meta">Puesto: <b>'+esc(r.posicion||emp.posicion||'—')+'</b></div>'
+       +   '<div class="meta">Ranking: <span class="rank '+claseRank(rk)+'">'+esc(rk||'Sin ranking')+'</span></div>'
+       + '</div>';
+    if(!r.encontrado){
+      h += '<div class="vacio">'+(propio ? 'No apareces' : 'Esta persona no aparece')
+         + ' en el desglose de pago de esta semana. Si crees que es un error, consúltalo con tu líder.</div>';
+    }else{
+      const lista = r.conceptos || [];
+      h += '<div class="conceptos">'
+         + (lista.length
+             ? lista.map(c=>'<div class="concepto'+(c.monto<0?' neg':'')+'"><span>'+esc(c.concepto)+'</span><b>'+pesosCts(c.monto)+'</b></div>').join('')
+             : '<div class="concepto"><span>Sin conceptos con pago esta semana</span><b>$0.00</b></div>')
+         + '</div>'
+         + '<div class="totalPago"><span>Total a pagar</span><b>'+pesosCts(r.total||0)+'</b></div>';
+    }
+    $('hojaPago').innerHTML = h + cerrar;
+  }
+  $('btnCerrarPago').onclick = cerrarDesglose;
+  $('btnCerrarPago').focus();
+}
+
+function cerrarDesglose(){
+  $('veloPago').classList.add('oculto');
+  $('btnDesglose').focus();
 }
 
 function pintarPermisos(){
@@ -2409,7 +2518,7 @@ function pintarListaGente(){
 /* Panel de accesos: toda la línea del jefe, agrupada por nivel */
 async function mostrarAccesos(){
   ALCANCE = 'accesos';
-  ['btnCalcEquipo','btnAccesos','rotuloGente','listaGente'].forEach(i=>$(i).classList.add('oculto'));
+  ['btnCalcEquipo','btnAccesos','rotuloGente','listaGente','btnDesglose'].forEach(i=>$(i).classList.add('oculto'));
   ['subvista','totalesInst','totalesPago','totalesEquipo','rotuloPersonas','personas',
    'rotuloLista','lista','bono','btnCSV','notaPago','leyendaPago'].forEach(i=>$(i).classList.add('oculto'));
   document.querySelector('.grafica').classList.add('oculto');
@@ -2568,7 +2677,7 @@ function mostrarEquipo(){
   ALCANCE = 'equipo';
   $('resumenAccesos').classList.add('oculto');
   $('listaAccesos').innerHTML='';
-  ['btnCalcEquipo','btnAccesos','rotuloGente','listaGente'].forEach(i=>$(i).classList.add('oculto'));
+  ['btnCalcEquipo','btnAccesos','rotuloGente','listaGente','btnDesglose'].forEach(i=>$(i).classList.add('oculto'));
   document.querySelector('.grafica').classList.remove('oculto');
   document.querySelector('.conmutador').classList.remove('oculto');
   PERIODO = null;
@@ -2747,7 +2856,8 @@ function salir(porTiempo){
   mostrarPasoNumero();
   $('viendo').classList.add('oculto');
   $('avisoCarga').classList.add('oculto');
-  ['btnCalcEquipo','btnAccesos','btnAtras','rotuloGente','listaGente'].forEach(i=>$(i).classList.add('oculto'));
+  ['btnCalcEquipo','btnAccesos','btnAtras','rotuloGente','listaGente','btnDesglose','veloPago'].forEach(i=>$(i).classList.add('oculto'));
+  $('hojaPago').innerHTML=''; DESGLOSES.clear();
   $('resumenAccesos').classList.add('oculto'); $('listaAccesos').innerHTML='';
   document.querySelector('.grafica').classList.remove('oculto');
   document.querySelector('.conmutador').classList.remove('oculto');
@@ -2811,6 +2921,9 @@ $('btnGuardarPin').onclick = guardarPinNuevo;
 $('pinNuevo2').addEventListener('keydown',e=>{ if(e.key==='Enter') $('btnGuardarPin').click(); });
 $('btnSalir').onclick = salir;
 $('btnCSV').onclick = descargarCSV;
+$('btnDesglose').onclick = abrirDesglose;
+$('veloPago').addEventListener('click', e=>{ if(e.target===$('veloPago')) cerrarDesglose(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('veloPago').classList.contains('oculto')) cerrarDesglose(); });
 $('btnRefrescar').onclick = async ()=>{
   /* El ranking también se vuelve a leer de la hoja, no de la copia guardada */
   const btn = $('btnRefrescar');
@@ -2819,6 +2932,7 @@ $('btnRefrescar').onclick = async ()=>{
   btn.disabled = true; btn.textContent = 'Actualizando…';
   try{
     RK_FORZAR = true;
+    DESGLOSES.clear();                 // el desglose también se vuelve a pedir
     await cargarRankings().catch(()=>{});
     if(ALCANCE==='equipo' || ALCANCE==='lista'){ EQ_FILAS=[]; GRUPOS=null; DIRECTORIO=null; CARGA_EQ='no';
       localStorage.removeItem(LLAVE_DIR);
