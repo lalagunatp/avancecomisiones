@@ -120,6 +120,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .hojaPago .totalPago span{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
 .hojaPago .totalPago b{font-family:var(--num);font-size:1.35rem;color:var(--menta)}
 .hojaPago .vacio{margin-top:14px}
+.hojaPago .fuentePago{margin-top:14px;padding:11px 13px;border-radius:10px;border:1px solid var(--linea);background:var(--panel2);font-size:.82rem;line-height:1.45;color:var(--tenue)}
+.hojaPago .fuentePago b{color:var(--texto)}
 
 /* ---------- Resumen de equipo ---------- */
 .total.com .cifra{color:var(--menta)}
@@ -1824,7 +1826,7 @@ function pintarDesglose(emp, r){
        + '</div>';
     if(!r.encontrado){
       h += '<div class="vacio">'+(propio ? 'No apareces' : 'Esta persona no aparece')
-         + ' en el desglose de pago de esta semana. Si crees que es un error, consúltalo con tu líder.</div>';
+         + ' en el desglose de pago de esta semana. Si crees que es un error, consúltalo con tu jefe inmediato.</div>';
     }else{
       const lista = r.conceptos || [];
       h += '<div class="conceptos">'
@@ -1832,7 +1834,9 @@ function pintarDesglose(emp, r){
              ? lista.map(c=>'<div class="concepto'+(c.monto<0?' neg':'')+'"><span>'+esc(c.concepto)+'</span><b>'+pesosCts(c.monto)+'</b></div>').join('')
              : '<div class="concepto"><span>Sin conceptos con pago esta semana</span><b>$0.00</b></div>')
          + '</div>'
-         + '<div class="totalPago"><span>Total a pagar</span><b>'+pesosCts(r.total||0)+'</b></div>';
+         + '<div class="totalPago"><span>Total a pagar</span><b>'+pesosCts(r.total||0)+'</b></div>'
+         + '<div class="fuentePago">La información de este desglose proviene del <b>archivo oficial de comisiones generado en México</b>. '
+         + 'Si tienes alguna duda o comentario sobre tu pago, consúltalo con tu <b>jefe inmediato</b>.</div>';
     }
     $('hojaPago').innerHTML = h + cerrar;
   }
