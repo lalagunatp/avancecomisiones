@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#150E2E">
+<meta name="theme-color" content="#170F35">
 <title>Mi Avance de Instalaciones</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -18,8 +18,8 @@
    Paleta tomada del espectro del logo Totalplay
    ============================================================ */
 :root{
-  --fondo:#150E2E;
-  --panel:#221845;
+  --fondo:#170F35;
+  --panel:#231A4A;
   --panel2:#2C1F58;
   --linea:#3B2C72;
   --texto:#F2EEFF;
@@ -29,13 +29,23 @@
   --ambar:#FFB020;
   --menta:#25D07D;
   --cielo:#4DC4FF;
+  /* Lo que se corrige (descuentos, pagos detenidos, errores): coral cálido,
+     no el magenta de la marca, para que avise sin sentirse como castigo. */
+  --coral:#FF8A70;
+  --coralTxt:#FFE2D9;
   --radio:14px;
   --num:ui-monospace,"SF Mono","Roboto Mono","DejaVu Sans Mono",monospace;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
-  background:var(--fondo);
+  /* Halo de luz arriba: la pantalla se siente abierta, no un cuarto oscuro */
+  background:
+    radial-gradient(900px 420px at 15% -120px, rgba(123,77,255,.30), transparent 70%),
+    radial-gradient(700px 360px at 100% -80px, rgba(255,176,32,.12), transparent 70%),
+    var(--fondo);
+  background-repeat:no-repeat;
+  min-height:100vh;
   color:var(--texto);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-size:16px;line-height:1.45;
@@ -68,15 +78,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 }
 .btn{
   width:100%;margin-top:12px;padding:15px;border-radius:10px;
-  background:var(--magenta);color:#fff;font-weight:800;font-size:1.05rem;
-  letter-spacing:.02em;
+  background:linear-gradient(135deg,var(--violeta),var(--magenta));color:#fff;font-weight:800;font-size:1.05rem;
+  letter-spacing:.02em;box-shadow:0 6px 20px rgba(255,46,126,.25);
 }
 .btn:active{transform:translateY(1px)}
-.btn.sec{background:transparent;color:var(--tenue);border:1px solid var(--linea);font-weight:600}
+.btn.sec{background:transparent;color:var(--tenue);border:1px solid var(--linea);font-weight:600;box-shadow:none}
 .pie-nota{font-size:.85rem;color:var(--tenue)}
 #aviso{
   display:none;padding:12px 14px;border-radius:10px;font-size:.92rem;
-  background:rgba(255,46,126,.12);border:1px solid var(--magenta);color:#FFD3E4;
+  background:rgba(255,138,112,.12);border:1px solid var(--coral);color:var(--coralTxt);
 }
 #aviso.visible{display:block}
 
@@ -93,11 +103,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .consulta .fila{display:flex;gap:8px;margin-top:10px}
 .consulta input{flex:1;min-width:0;padding:11px;font-family:var(--num);font-size:1.05rem;font-weight:700;letter-spacing:.04em;background:var(--fondo);color:var(--texto);border:2px solid var(--linea);border-radius:9px;text-align:center}
 .consulta button{padding:0 18px;border-radius:9px;background:var(--violeta);color:#fff;font-weight:800;white-space:nowrap}
-.consulta .msg{font-size:.82rem;color:#FFD3E4;margin-top:9px}
+.consulta .msg{font-size:.82rem;color:var(--coralTxt);margin-top:9px}
 .consulta .msg:empty{display:none}
-.viendo{background:rgba(255,46,126,.12);border:1px solid var(--magenta);border-radius:var(--radio);padding:12px 13px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.87rem;color:#FFD3E4}
+.viendo{background:rgba(77,196,255,.10);border:1px solid var(--cielo);border-radius:var(--radio);padding:12px 13px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.87rem;color:#D6F1FF}
 .viendo b{color:var(--texto);font-weight:800}
-.viendo button{background:transparent;border:1px solid var(--magenta);color:#FFD3E4;border-radius:8px;padding:7px 12px;font-size:.8rem;white-space:nowrap}
+.viendo button{background:transparent;border:1px solid var(--cielo);color:#D6F1FF;border-radius:8px;padding:7px 12px;font-size:.8rem;white-space:nowrap}
 
 /* ---------- Desglose del pago de la semana ---------- */
 .btnDesglose{width:100%;padding:14px;border-radius:10px;background:var(--panel2);color:var(--texto);border:1px solid var(--violeta);font-weight:800;font-size:1rem;margin-bottom:14px}
@@ -115,7 +125,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .hojaPago .conceptos{margin-top:14px;border-top:1px solid var(--linea)}
 .hojaPago .concepto{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:.92rem}
 .hojaPago .concepto b{font-family:var(--num);white-space:nowrap}
-.hojaPago .concepto.neg b{color:var(--magenta)}
+.hojaPago .concepto.neg b{color:var(--coral)}
 .hojaPago .totalPago{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;padding:13px;border-radius:10px;background:rgba(37,208,125,.12);border:1px solid var(--menta)}
 .hojaPago .totalPago span{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
 .hojaPago .totalPago b{font-family:var(--num);font-size:1.35rem;color:var(--menta)}
@@ -126,7 +136,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 /* ---------- Resumen de equipo ---------- */
 .total.com .cifra{color:var(--menta)}
 .total.nocom .cifra{color:var(--ambar)}
-.total.nppf .cifra{color:var(--magenta)}
+.total.nppf .cifra{color:var(--coral)}
 .persona{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:13px;margin-bottom:9px}
 .persona .arriba{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .persona .nom{font-size:.88rem;font-weight:700;line-height:1.25}
@@ -139,7 +149,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .persona .det b{font-family:var(--num)}
 .persona .det .v{color:var(--menta)}
 .persona .det .a{color:var(--ambar)}
-.persona .det .m{color:var(--magenta)}
+.persona .det .m{color:var(--coral)}
 .persona.cero{opacity:.55}
 /* ---------- Accesos ---------- */
 .acceso{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:12px 13px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
@@ -206,7 +216,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .persona .cifras b{display:block;font-family:var(--num);font-size:.98rem;font-weight:800;color:var(--texto);letter-spacing:-.01em}
 .persona .cifras .v b{color:var(--menta)}
 .persona .cifras .a b{color:var(--ambar)}
-.persona .cifras .m b{color:var(--magenta)}
+.persona .cifras .m b{color:var(--coral)}
 .persona .cargo{font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;color:var(--tenue);font-weight:800;margin-top:5px}
 .persona .cargo .rk{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.66rem;font-weight:800;letter-spacing:.05em;vertical-align:middle}
 
@@ -232,8 +242,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 
 /* ---------- Bono semanal ---------- */
 .bono{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:15px;margin-bottom:14px}
-.bono.gano{border-color:var(--menta);background:linear-gradient(180deg,rgba(37,208,125,.10),transparent 70%),var(--panel)}
-.bono.falta{border-color:var(--ambar)}
+.bono.gano{border-color:var(--menta);background:linear-gradient(180deg,rgba(37,208,125,.16),transparent 75%),var(--panel);box-shadow:0 8px 28px rgba(37,208,125,.18);animation:logro .6s ease-out}
+.bono.falta{border-color:var(--ambar);background:linear-gradient(180deg,rgba(255,176,32,.08),transparent 70%),var(--panel)}
+@keyframes logro{0%{transform:scale(.98);box-shadow:0 0 0 rgba(37,208,125,0)}60%{transform:scale(1.01)}100%{transform:scale(1)}}
+.bono .animo{font-size:.86rem;font-weight:700;color:var(--texto);margin-top:9px}
 .bono .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .bono .rot{font-size:.7rem;text-transform:uppercase;letter-spacing:.13em;color:var(--tenue);font-weight:800}
 .bono .monto{font-family:var(--num);font-size:1.9rem;font-weight:800;letter-spacing:-.03em;line-height:1}
@@ -242,8 +254,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .bono.fuera .monto{color:var(--tenue);font-size:1.15rem}
 .bono .estado{font-size:.9rem;font-weight:700;margin-top:5px}
 .bono .medida{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--linea);margin-top:12px}
-.bono .medida span{display:block;background:var(--ambar)}
-.bono.gano .medida span{background:var(--menta)}
+.bono .medida span{display:block;background:linear-gradient(90deg,var(--ambar),#FFD36B);border-radius:99px;transition:width .5s ease-out}
+.bono.gano .medida span{background:linear-gradient(90deg,var(--menta),#7DF0B4)}
 .bono .conteo{font-size:.78rem;color:var(--tenue);font-weight:600;margin-top:7px}
 .bono .conteo b{font-family:var(--num);color:var(--texto)}
 .bono .cuando{font-size:.8rem;color:var(--tenue);margin-top:9px;padding-top:9px;border-top:1px solid var(--linea)}
@@ -334,12 +346,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .paso .via{height:6px;border-radius:99px;background:var(--linea)}
 .paso.hecho .via{background:var(--menta)}
 .paso.espera .via{background:repeating-linear-gradient(90deg,var(--ambar) 0 5px,transparent 5px 10px)}
-.paso.frena .via{background:var(--magenta)}
+.paso.frena .via{background:var(--coral)}
 .paso .titulo{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--tenue);font-weight:800;margin-top:7px;line-height:1.2}
 .paso .dato{font-size:.82rem;font-weight:700;margin-top:2px;line-height:1.25}
 .paso.hecho .dato{color:var(--menta)}
 .paso.espera .dato{color:var(--ambar)}
-.paso.frena .dato{color:var(--magenta)}
+.paso.frena .dato{color:var(--coral)}
 .paso .dato.nulo{color:var(--tenue);font-weight:500}
 
 .importe{margin-top:12px;padding-top:11px;border-top:1px solid var(--linea);display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -542,7 +554,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
       </div>
       <div class="leyenda">
         <span><b class="v" id="ePctGano">0%</b> lo ganaron</span>
-        <span><b class="a" id="ePctNo">0%</b> no</span>
+        <span><b class="a" id="ePctNo">0%</b> en camino</span>
         <span><b class="g" id="ePctFuera">0%</b> no aplican</span>
       </div>
     </div>
@@ -617,7 +629,7 @@ function mostrarAviso(t, conPrueba){
       b.textContent='Probando…'; b.disabled=true;
       const r=await diagnosticar();
       const pre=document.createElement('pre');
-      pre.style.cssText='white-space:pre-wrap;font-size:.78rem;margin:10px 0 0;color:#FFD3E4';
+      pre.style.cssText='white-space:pre-wrap;font-size:.78rem;margin:10px 0 0;color:#FFE2D9';
       pre.textContent=r; a.appendChild(pre); b.remove();
     };
     a.appendChild(b);
@@ -1669,23 +1681,30 @@ function pintarBonoSemana(grupo){
   const faltanTxt = n => n===1 ? 'falta 1 instalación' : 'faltan '+n+' instalaciones';
   let cuerpo;
   if(!b.participa){
-    cuerpo = '<div class="monto">Sin bono esta semana</div>'
+    cuerpo = '<div class="monto">Esta semana no aplica bono</div>'
            + '<div class="estado" style="color:var(--tenue);font-weight:600">Con ranking '+esc(b.ranking)
-           + ' no participas en el bono semanal.</div>';
+           + ' todavía no participas en el bono semanal. Cada instalación cuenta: sigue sumando.</div>';
   }else{
     const avance = Math.min(100,(b.inst/b.meta)*100);
     let estado;
-    if(b.tipo==='completo')      estado = abierta ? 'Meta alcanzada' : 'Bono ganado';
+    if(b.tipo==='completo')      estado = abierta ? '¡Meta alcanzada! Excelente semana 🎉' : '¡Bono ganado! Excelente trabajo 🎉';
     else if(b.tipo==='minimo')   estado = abierta
-        ? 'Bono mínimo asegurado · con '+b.faltan+' más sube a '+pesos(b.montoMeta)
-        : 'Bono mínimo ganado · te '+faltanTxt(b.faltan)+' para el de '+pesos(b.montoMeta);
-    else if(b.minimo)            estado = 'Te '+faltanTxt(b.faltanMin)+' para el bono mínimo de '+pesos(b.minimo.monto);
-    else                         estado = 'Te '+faltanTxt(b.faltan);
+        ? '¡Bono mínimo asegurado! Con '+b.faltan+' más subes a '+pesos(b.montoMeta)
+        : '¡Bono mínimo ganado! Estuviste a '+b.faltan+' del de '+pesos(b.montoMeta);
+    else if(b.minimo)            estado = (abierta ? 'Vas muy bien: te ' : 'Te ')+faltanTxt(b.faltanMin)+' para el bono mínimo de '+pesos(b.minimo.monto);
+    else                         estado = (abierta ? 'Vas en camino: te ' : 'Te ')+faltanTxt(b.faltan)+' para tu bono';
+    /* Frase de ánimo según el avance, solo mientras la semana sigue abierta */
+    const animo = (!abierta || b.logrado) ? ''
+        : (avance >= 75 ? '¡Ya casi! Un último empujón.'
+        : (avance >= 40 ? 'Llevas buen ritmo, ¡sigue así!'
+        : (b.inst > 0   ? 'Buen arranque. Cada instalación te acerca.'
+                        : 'La semana apenas empieza: tu primera instalación marca el ritmo.')));
     /* Marca en la barra donde empieza el bono mínimo */
     const marca = b.minimo
         ? '<i class="marcaMin" style="left:'+((b.minimo.meta/b.meta)*100)+'%"></i>' : '';
     cuerpo = '<div class="monto">'+pesos(b.monto)+'</div>'
            + '<div class="estado">'+estado+'</div>'
+           + (animo ? '<div class="animo">'+animo+'</div>' : '')
            + '<div class="medida"><span style="width:'+avance+'%"></span>'+marca+'</div>'
            + '<div class="conteo"><b>'+b.inst+'</b> de <b>'+b.meta+'</b> instalaciones · meta de '+esc(b.ranking)+'</div>'
            + escalonesBono(b)
@@ -2000,7 +2019,7 @@ function pintar(){
     const msj = '<div class="vacio">'
       + (esPago ? 'Todavía no hay comisiones pagadas registradas. Aparecerán aquí en cuanto el archivo les asigne semana de pago.'
                 : (enEquipo ? 'Sin datos del equipo todavía. Si esto no cambia en unos segundos, usa Actualizar datos.'
-                            : 'Todavía no hay instalaciones registradas.'))
+                            : 'Todavía no hay instalaciones registradas. En cuanto hagas la primera, aquí verás tu avance.'))
       + '</div>';
     if(enEquipo) $('personas').innerHTML = msj; else $('lista').innerHTML = msj;
     $('barras').innerHTML=''; $('notaPago').classList.add('oculto');
