@@ -803,7 +803,7 @@ const claveNum = v => limpio(v).toUpperCase();
    se deducen. El cruce es por HOMOLOGADO, la misma llave del acumulado.
    ============================================================== */
 let RANKINGS = null;                 // Map homologado -> {meses:Map('2026-07'->rank), ultimo, mesUltimo}
-const LLAVE_RK = 'tp_rank_v2';   // v2: trae números alternos por fila
+const LLAVE_RK = 'tp_rank_v3';   // v3: meses rotulados en distintos renglones
 
 const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio',
                      'julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -825,34 +825,54 @@ function mesDeEncabezado(txt){
    distintos momentos; RANKING ENTRENAMIENTO en la 1). Se revisan las
    primeras filas y se usa la primera que sí tenga columnas de RANKING
    por mes — así no importa si se vuelve a mover. */
-const letraAIndiceRk = l => { let n=0; for(const ch of String(l).toUpperCase()) n = n*26 + ch.charCodeAt(0)-64; return n-1; };
 async function mapaColumnas(hoja){
   const t = await consultar('select * limit 8', hoja, 30, 0);
   const filas = t.rows || [];
   const letra = i => (t.cols[i] && t.cols[i].id) || '';
-  for(let f = 0; f < filas.length; f++){
-    const celdas = (filas[f] && filas[f].c) || [];
-    let colClave = '', colNombre = '';
-    const meses = [], colsAlias = [];
+  /* Los encabezados de mes no siempre quedan en el mismo renglón: cuando
+     se agrega la columna de un mes nuevo a veces se rotula en otra fila.
+     Antes se usaba solo el primer renglón con algún mes y los demás meses
+     se perdían (la persona quedaba sin ranking en esos meses y el bono
+     tomaba el ranking que traía la venta). Ahora se juntan los meses de
+     todos los renglones de arriba, una vez por columna, y los datos
+     empiezan después del último renglón que rotula un mes. */
+  let colClave = '', colNombre = '', ultimaEnc = -1;
+  const meses = [], colsAlias = [], vistas = new Set();
+  filas.forEach((fila,f)=>{
+    const celdas = (fila && fila.c) || [];
+    const delRenglon = [], claveR = [], nombreR = [], aliasR = [];
     celdas.forEach((c,i)=>{
       const txt = c && (c.v!=null ? String(c.v) : (c.f||''));
       if(!txt) return;
       const n = norm(txt);
-      if(!colClave && n === 'homologado') colClave = letra(i);
-      else if(/numero|empleado sf|no\.? ?empleado/.test(n) && n !== 'empleado') colsAlias.push({l:letra(i), i});
-      if(!colNombre && n === 'empleado') colNombre = letra(i);
+      if(n === 'homologado') claveR.push(letra(i));
+      else if(/numero|empleado sf|no\.? ?empleado/.test(n) && n !== 'empleado') aliasR.push({l:letra(i), i});
+      if(n === 'empleado') nombreR.push(letra(i));
       const m = mesDeEncabezado(txt);
-      if(m) meses.push({letra:letra(i), mes:m.mes, anio:m.anio, orden:m.anio*100+m.mes});
+      if(m && !vistas.has(i)) delRenglon.push({i, letra:letra(i), mes:m.mes, anio:m.anio, orden:m.anio*100+m.mes});
     });
-    if(!meses.length) continue;      // esta fila no es la de encabezados, seguir buscando
-    if(!colClave) colClave = 'A';    // RANKING ENTRENAMIENTO no rotula la columna del número
-    meses.sort((a,b)=>a.orden-b.orden);
-    /* Solo las columnas de número que están antes del primer mes (las de identificación) */
-    const primerMes = Math.min(...meses.map(m=>letraAIndiceRk(m.letra)));
-    const alias = colsAlias.filter(a=>a.i < primerMes && a.l !== colClave).map(a=>a.l).slice(0,3);
-    return {colClave, colNombre, colsAlias: alias, meses, filaEnc: f+1};
-  }
-  throw new Error('no se encontraron columnas de RANKING por mes');
+    if(!delRenglon.length) return;   // este renglón no rotula meses
+    delRenglon.forEach(m=>{ vistas.add(m.i); meses.push(m); });
+    ultimaEnc = f;
+    if(!colClave && claveR.length) colClave = claveR[0];
+    if(!colNombre && nombreR.length) colNombre = nombreR[0];
+    aliasR.forEach(a=>{ if(!colsAlias.some(x=>x.i===a.i)) colsAlias.push(a); });
+  });
+  if(!meses.length) throw new Error('no se encontraron columnas de RANKING por mes');
+  if(!colClave) colClave = 'A';      // RANKING ENTRENAMIENTO no rotula la columna del número
+  meses.sort((a,b)=>a.orden-b.orden || a.i-b.i);
+  /* Un mismo mes puede venir rotulado en más de una columna: RANKING trae
+     el histórico continuo (ene-2022 … mes actual) y, más a la derecha, otro
+     bloque con encabezados iguales (oct-2025 … nov-2026) que no es el
+     ranking oficial. Antes ganaba la columna de más a la derecha y a gente
+     CONDICIONADA o BRONCE se le ponía la meta de PLATA. Se queda la primera
+     columna de cada mes, la del bloque oficial. */
+  const unicos = meses.filter((m,k)=> k===0 || m.orden !== meses[k-1].orden);
+  meses.length = 0; meses.push(...unicos);
+  /* Solo las columnas de número que están antes del primer mes (las de identificación) */
+  const primerMes = Math.min(...meses.map(m=>m.i));
+  const alias = colsAlias.filter(a=>a.i < primerMes && a.l !== colClave).map(a=>a.l).slice(0,3);
+  return {colClave, colNombre, colsAlias: alias, meses, filaEnc: ultimaEnc+1};
 }
 
 async function leerPestanaRanking(hoja){
