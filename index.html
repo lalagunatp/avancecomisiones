@@ -381,6 +381,103 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
   .total.ancho{grid-column:auto}
   #acceso h1{font-size:3.2rem}
 }
+
+/* ============================================================
+   ESCRITORIO Y LAPTOP (1024 px o más)
+   Panel de controles fijo a la izquierda y los datos a todo lo
+   ancho a la derecha. En celular y tableta nada de esto aplica.
+   ============================================================ */
+@media (min-width:1024px){
+  #tablero.wrap{
+    max-width:1800px;padding:24px 32px;
+    display:grid;grid-template-columns:clamp(270px,22vw,340px) minmax(0,1fr);
+    column-gap:28px;align-items:start;
+  }
+  /* Panel izquierdo fijo: se queda a la vista mientras se baja por los datos.
+     z-index: las ventanas de desglose y carga viven aquí y deben quedar encima */
+  #tablero .lado{position:sticky;top:24px;z-index:5;max-height:calc(100vh - 48px);overflow-y:auto;
+    padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
+  #tablero .centro{min-width:0}
+  #tablero footer{text-align:left}
+  #rotuloGente{margin-top:0}
+
+  /* Gráfica: más alta y las barras se reparten en todo el ancho */
+  .grafica{padding:18px 18px 12px}
+  .barras{height:250px;gap:6px}
+  .barra{flex:1 1 30px;min-width:30px;max-width:96px}
+  .barra .valor{font-size:.84rem}
+  .barra .etq{font-size:.74rem}
+
+  /* Tarjetas de totales: 4 por renglón; el desglose por plan en columnas */
+  .totales{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .total.ancho{grid-column:auto}
+  #totalesInst .total.ancho,#totalesPago .total.ancho{grid-column:span 2}
+  .porPlan{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 22px}
+  .porPlan .titulo{grid-column:1/-1}
+  #totalesEquipo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #totalesEquipo .total.franja{grid-column:auto}
+  #resumenAccesos{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  /* Listas en cuadrícula: más personas y cuentas a la vista sin desplazarse */
+  #personas{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+  #personas .persona{margin-bottom:0}
+  #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
+  #lista .inst{margin-bottom:0}
+  #personas>.vacio,#lista>.vacio,#lista>.cargando{grid-column:1/-1}
+  #listaAccesos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+  #listaAccesos .acceso{margin-bottom:0}
+  #listaAccesos .nivelAcc,#listaAccesos>.vacio,#listaAccesos>.cargando{grid-column:1/-1;margin-bottom:0}
+  #listaAccesos .nivelAcc:not(:first-child){margin-top:12px}
+  .gente{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;background:transparent;border:0;padding:0}
+  .gente button{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio)}
+  .gente button + button{border-top:1px solid var(--linea)}
+  .gente button:hover{border-color:var(--violeta);background:var(--panel2)}
+  .gente>.vacio{grid-column:1/-1;background:var(--panel);border:1px dashed var(--linea) !important}
+
+  /* Tablas ordenables: detalle de cuentas y resultados del equipo */
+  /* overflow:clip (no auto) para que encabezado y totales se peguen a la pantalla al bajar */
+  .tablaCaja{grid-column:1/-1;background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);overflow:clip}
+  .tabla{width:100%;border-collapse:separate;border-spacing:0;font-size:.86rem}
+  .tabla th{position:sticky;top:0;z-index:1;background:var(--panel2);text-align:left;padding:0;border-bottom:1px solid var(--linea);vertical-align:bottom}
+  .tabla th button{display:flex;align-items:flex-end;gap:5px;width:100%;padding:10px 10px;background:transparent;color:var(--tenue);
+    font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:1.25;text-align:inherit}
+  .tabla td.nomT{min-width:190px}
+  .tabla td.nomT b{display:block;line-height:1.25}
+  .tabla th.n button{justify-content:flex-end}
+  .tabla th button:hover{color:var(--texto)}
+  .tabla th button i{font-style:normal;opacity:.45;font-size:.7rem}
+  .tabla th[aria-sort="ascending"] button,.tabla th[aria-sort="descending"] button{color:var(--ambar)}
+  .tabla th[aria-sort="ascending"] button i,.tabla th[aria-sort="descending"] button i{opacity:1}
+  .tabla td{padding:9px 10px;border-bottom:1px solid var(--linea);vertical-align:middle}
+  .tabla td.n{text-align:right;white-space:nowrap}
+  .tabla tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+  .tabla tbody tr:hover td{background:rgba(123,77,255,.12)}
+  .tabla tbody tr.cero{opacity:.55}
+  .tabla tfoot td{position:sticky;bottom:0;background:var(--panel2);border-bottom:0;border-top:1px solid var(--violeta);
+    font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--tenue)}
+  .tabla .mono{font-family:var(--num);font-weight:800;color:var(--texto)}
+  .tabla .mono.grande{font-size:1.05rem}
+  .tabla .v{color:var(--menta)} .tabla .a{color:var(--ambar)} .tabla .m{color:var(--coral)}
+  .tabla td small{display:block;font-size:.7rem;color:var(--tenue);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+  .tabla td small .rank{font-size:.62rem;padding:2px 8px}
+  .tabla .planT{font-weight:700;color:var(--ambar)}
+  .tabla .tramo{margin-top:0}
+  .tabla .est{font-weight:700;white-space:nowrap}
+  .tabla .est.hecho{color:var(--menta)} .tabla .est.espera{color:var(--ambar)} .tabla .est.frena{color:var(--coral)}
+  .tabla .avisoT{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#FFE3B0;font-size:.78rem;cursor:help}
+  .tabla .miniT{display:flex;width:70px;height:5px;border-radius:99px;overflow:hidden;background:var(--linea);margin:6px 0 0 auto}
+  .tabla .miniT span{display:block}
+  .tabla .miniT .ok{background:var(--menta)} .tabla .miniT .deber{background:var(--ambar)}
+
+  /* Detalles de uso con ratón */
+  .barra:hover .col{filter:brightness(1.25)}
+  .barras{scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
+  .hojaPago{max-width:560px}
+}
+/* Laptops angostas: si la tabla no cabe, se desplaza de lado (nunca se corta una columna) */
+@media (min-width:1024px) and (max-width:1279px){
+  .tablaCaja{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
+}
 </style>
 </head>
 <body>
@@ -424,6 +521,8 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
 
 <!-- ============ TABLERO ============ -->
 <div class="wrap oculto" id="tablero">
+  <!-- Panel de controles: en escritorio queda a la izquierda -->
+  <div class="lado">
 
   <div class="cabecera">
     <div class="fila">
@@ -459,6 +558,20 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
   <button class="btnEquipo oculto" id="btnCalcEquipo"><span id="txtCalcEquipo">Ver resultados de mi equipo</span>
     <span class="estadoCalc" id="estadoCalc"></span></button>
   <button class="btn sec oculto" id="btnAccesos" style="margin:-6px 0 14px">Quién ha entrado a la app</button>
+
+  <div class="conmutador" role="group" aria-label="Ver por">
+    <button id="tabSemana" aria-pressed="true">Por semana</button>
+    <button id="tabMes" aria-pressed="false">Por mes</button>
+  </div>
+
+  <div class="conmutador sub" id="subvista" role="group" aria-label="Qué ver de la semana">
+    <button id="subInst" aria-pressed="true">Instalaciones</button>
+    <button id="subPago" aria-pressed="false">Comisión que llega</button>
+  </div>
+  </div><!-- /lado -->
+
+  <!-- Zona principal: en escritorio ocupa todo el ancho restante -->
+  <div class="centro">
   <div class="totales oculto" id="resumenAccesos">
     <div class="total">
       <div class="cifra" id="accEntraron">0</div>
@@ -477,16 +590,6 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
 
   <div class="rotulo oculto" id="rotuloGente">Consulta a tus vendedores</div>
   <div class="gente oculto" id="listaGente"></div>
-
-  <div class="conmutador" role="group" aria-label="Ver por">
-    <button id="tabSemana" aria-pressed="true">Por semana</button>
-    <button id="tabMes" aria-pressed="false">Por mes</button>
-  </div>
-
-  <div class="conmutador sub" id="subvista" role="group" aria-label="Qué ver de la semana">
-    <button id="subInst" aria-pressed="true">Instalaciones</button>
-    <button id="subPago" aria-pressed="false">Comisión que llega</button>
-  </div>
 
   <div class="grafica">
     <div class="barras" id="barras" role="group" aria-label="Selecciona un periodo"></div>
@@ -594,7 +697,9 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
 
   <div class="rotulo" id="rotuloLista">Detalle</div>
   <div id="lista"></div>
+  </div><!-- /centro -->
 
+  <div class="pie">
   <button class="btn sec" id="btnCSV" style="margin-top:14px">Descargar este periodo en CSV</button>
   <button class="btn sec" id="btnRefrescar" style="margin-top:8px">Actualizar datos</button>
 
@@ -602,6 +707,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
     Material de uso interno · Totalplay<br>
     Designed by Lone Wolf | lone.wolf.verified@gmail.com
   </footer>
+  </div><!-- /pie -->
 </div>
 
 <script>
@@ -1399,6 +1505,23 @@ function agrupar(){
   return [...g.values()].sort((a,b)=>a.orden-b.orden);
 }
 
+/* Escritorio y laptop: mismo corte que el CSS (min-width:1024px) */
+const ES_ESCRITORIO = window.matchMedia('(min-width:1024px)');
+/* En escritorio, CSV / Actualizar / pie de página viven dentro del panel
+   izquierdo (que se queda fijo al bajar); en celular regresan hasta abajo. */
+function acomodarPie(){
+  const pie = document.querySelector('#tablero > .pie, #tablero .lado > .pie');
+  if(!pie) return;
+  if(ES_ESCRITORIO.matches) document.querySelector('#tablero .lado').appendChild(pie);
+  else $('tablero').appendChild(pie);
+}
+acomodarPie();
+/* Al cambiar entre ventana angosta y ancha se vuelve a dibujar (gráfica, tablas o tarjetas) */
+ES_ESCRITORIO.addEventListener('change', ()=>{
+  acomodarPie();
+  if((ALCANCE==='mi' || ALCANCE==='equipo') && !$('tablero').classList.contains('oculto')) pintar();
+});
+
 function pintarBarras(grupos, bonos){
   const cont = $('barras');
   const esPago = esPagoModo();
@@ -1409,11 +1532,13 @@ function pintarBarras(grupos, bonos){
       ? (v>=1000 ? '$'+(Math.round(v/100)/10).toString().replace('.',',')+'k' : '$'+Math.round(v))
       : v;
   cont.innerHTML='';
-  const ultimos = grupos.slice(-14);
+  /* En escritorio la gráfica es más alta y muestra más periodos */
+  const ancha = ES_ESCRITORIO.matches;
+  const ultimos = grupos.slice(ancha ? -26 : -14);
   const tope = Math.max(1,...ultimos.map(g=>com(g)+bono(g)));
   ultimos.forEach(g=>{
     const c = com(g), bn = bono(g), total = c+bn;
-    const alto = Math.max(6,(total/tope)*72);
+    const alto = Math.max(6,(total/tope)*(ancha ? 190 : 72));
     const b = document.createElement('button');
     b.className='barra';
     b.setAttribute('aria-pressed', g.clave===PERIODO ? 'true':'false');
@@ -2223,6 +2348,90 @@ function pintarBonosDelPagoEquipo(g){
   caja.classList.remove('oculto');
 }
 
+/* ==============================================================
+   TABLAS ORDENABLES (solo escritorio y laptop)
+   Un clic en el encabezado ordena por esa columna; otro clic invierte.
+   El orden elegido se recuerda mientras la app está abierta.
+   ============================================================== */
+const ORDEN_TABLAS = {};
+function tablaOrdenable(id, cols, filas, {pie='', claseFila=null}={}){
+  const est = ORDEN_TABLAS[id] || (ORDEN_TABLAS[id] = {k:null, asc:false});
+  const caja = document.createElement('div');
+  caja.className = 'tablaCaja';
+  const dibujar = ()=>{
+    let datos = filas;
+    const c = cols.find(x=>x.k===est.k);
+    if(c){
+      datos = filas.slice().sort((a,b)=>{
+        const va = c.v(a), vb = c.v(b);
+        const r = (typeof va==='number' && typeof vb==='number')
+          ? va-vb : String(va).localeCompare(String(vb),'es');
+        return est.asc ? r : -r;
+      });
+    }
+    caja.innerHTML = '<table class="tabla"><thead><tr>'
+      + cols.map(x=>{
+          const activa = x.k===est.k;
+          return '<th class="'+(x.cls||'')+'" aria-sort="'+(activa?(est.asc?'ascending':'descending'):'none')+'">'
+            + '<button type="button" data-k="'+x.k+'">'+x.t
+            + '<i aria-hidden="true">'+(activa?(est.asc?'▲':'▼'):'↕')+'</i></button></th>';
+        }).join('')
+      + '</tr></thead><tbody>'
+      + datos.map(r=>'<tr'+(claseFila?' class="'+claseFila(r)+'"':'')+'>'
+          + cols.map(x=>'<td class="'+(x.cls||'')+'">'+x.h(r)+'</td>').join('')+'</tr>').join('')
+      + '</tbody>'+(pie?'<tfoot><tr>'+pie+'</tr></tfoot>':'')+'</table>';
+    caja.querySelectorAll('th button').forEach(b=>b.onclick=()=>{
+      marcarActividad();
+      const col = cols.find(x=>x.k===b.dataset.k);
+      if(est.k===col.k) est.asc = !est.asc;
+      else { est.k = col.k; est.asc = !col.num; }   // números: de mayor a menor primero
+      dibujar();
+    });
+  };
+  dibujar();
+  return caja;
+}
+
+/* Detalle de cuentas en tabla: lo mismo que las tarjetas, una fila por cuenta */
+function tablaDetalle(filas){
+  const datos = filas.map(f=>{
+    const s = et(f);
+    const p = s.cobrada ? pag(f) : null;
+    return {f, s,
+      rk: rankingDeMes(f, f.instalacion) || f.ranking,
+      o: ordenEnSemana(f),
+      paso2: s.cobrada||s.liberada||fechaReal(f.fechaPago) ? 'hecho' : (s.bloqueada?'frena':'espera'),
+      paso3: s.cobrada ? 'hecho' : (s.bloqueada?'frena':'espera'),
+      pago: s.cobrada ? (f.semanaPago||'Pagada')
+          : (s.retenida?'Retenida':(s.bloqueada?(f.estatusPago||'Sin liberar'):'Pendiente')),
+      pagoOrden: s.cobrada ? (p ? p.orden : 1) : 0};
+  });
+  const fecha = d => fechaReal(d) ? d.getTime() : 0;
+  const cols = [
+    {k:'cuenta', t:'Cuenta', v:r=>String(r.f.cuenta||''), h:r=>'<b class="mono">'+esc(r.f.cuenta||'—')+'</b>'},
+    {k:'plan', t:'Plan', v:r=>r.f.plan||'', h:r=>'<span class="planT">'+esc(r.f.plan||'Plan sin especificar')+'</span>'
+        + (r.f.addon ? '<small>'+esc(r.f.addon)+'</small>' : '')},
+    {k:'cliente', t:'Cliente', v:r=>r.f.cliente||'', h:r=>esc(r.f.cliente||'—')},
+    {k:'rk', t:'Ranking', v:r=>pesoRank(r.rk), h:r=>'<span class="rank '+claseRank(r.rk)+'">'+esc(r.rk||'s/ranking')+'</span>'},
+    {k:'orden', t:'Lugar', num:true, v:r=>r.o,
+        h:r=>'<span class="tramo '+(r.o<=3?'t13':'t4')+'">'+r.o+'ª</span>'},
+    {k:'inst', t:'Instalada', num:true, cls:'n', v:r=>fecha(r.f.instalacion),
+        h:r=>'<span class="est hecho">'+dmy(r.f.instalacion)+'</span>'},
+    {k:'cpago', t:'Cliente pagó', num:true, cls:'n', v:r=>fecha(r.f.fechaPago),
+        h:r=>'<span class="est '+r.paso2+'">'+esc(fechaReal(r.f.fechaPago) ? dmy(r.f.fechaPago)
+              : (r.s.liberada?'Liberada, sin fecha':'Sin pago aún'))+'</span>'},
+    {k:'tepago', t:'Te pagaron', num:true, v:r=>r.pagoOrden,
+        h:r=>'<span class="est '+r.paso3+'">'+esc(r.pago)+'</span>'},
+    {k:'importe', t:'Importe', num:true, cls:'n', v:r=>r.f.importe, h:r=>'<b class="mono">'+pesos(r.f.importe)+'</b>'},
+    {k:'nota', t:'Aviso', num:true, v:r=>r.s.notas.length,
+        h:r=>r.s.notas.length ? '<span class="avisoT" title="'+esc(r.s.notas.join(' '))+'">⚠ '+esc(r.s.notas.join(' '))+'</span>' : ''}
+  ];
+  const total = datos.reduce((s,r)=>s+r.f.importe,0);
+  const pie = '<td colspan="8">'+datos.length+(datos.length===1?' cuenta':' cuentas')+'</td>'
+    + '<td class="n"><b class="mono">'+pesos(total)+'</b></td><td></td>';
+  return tablaOrdenable('detalle', cols, datos, {pie});
+}
+
 function pintar(){
   const esPago = esPagoModo();
   const enEquipo = ALCANCE==='equipo';
@@ -2337,7 +2546,9 @@ function pintar(){
   }
 
   const lista = $('lista'); lista.innerHTML='';
-  if(!enEquipo) filas.forEach(f=>lista.appendChild(tarjeta(f)));
+  if(enEquipo) return;
+  if(ES_ESCRITORIO.matches && filas.length) lista.appendChild(tablaDetalle(filas));   // escritorio: tabla
+  else filas.forEach(f=>lista.appendChild(tarjeta(f)));                             // celular: tarjetas
 }
 
 /* ==============================================================
@@ -2443,6 +2654,42 @@ function colorRank(r){
           condicionado:'#4B3A8C',entrenamiento:'#1E5F8C'}[c] || '#3B2C72';
 }
 
+/* Resultados del equipo en tabla: una fila por reporte directo, con toda su línea */
+function tablaEquipo(bloques){
+  const pc = (a,b) => b ? (a/b)*100 : 0;
+  const cols = [
+    {k:'nom', t:'Persona', cls:'nomT', v:x=>x.jefe.nombre, h:x=>{
+        const conGente = x.tam>1;
+        const rk = conGente ? '' : ultimoRanking(x.jefe);
+        return '<b>'+esc(x.jefe.nombre)+'</b><small>'
+          + (rk ? '<span class="rank '+claseRank(rk)+'">'+esc(rk)+'</span>' : esc(x.jefe.posicion||''))
+          + (conGente ? ' · '+x.tam+' personas' : '')+'</small>'; }},
+    {k:'tot', t:'Instalaciones', num:true, cls:'n', v:x=>x.c.total, h:x=>'<b class="mono grande">'+x.c.total+'</b>'
+        + (x.c.total ? '<span class="miniT"><span class="ok" style="width:'+pc(x.c.com,x.c.total)+'%"></span>'
+            + '<span class="deber" style="width:'+pc(x.c.nocom,x.c.total)+'%"></span></span>' : '')},
+    {k:'com', t:'Comisionadas', num:true, cls:'n', v:x=>x.c.com, h:x=>'<b class="mono v">'+x.c.com+'</b>'},
+    {k:'noc', t:'Por cobrar', num:true, cls:'n', v:x=>x.c.nocom, h:x=>'<b class="mono a">'+x.c.nocom+'</b>'},
+    {k:'nppf', t:'NPPF', num:true, cls:'n', v:x=>x.c.pctNppf, h:x=>'<b class="mono m">'+porcentaje(x.c.pctNppf)+'</b>'},
+    {k:'cob', t:'Cobrado', num:true, cls:'n', v:x=>x.c.cobrado, h:x=>'<span class="mono v">'+pesos(x.c.cobrado)+'</span>'},
+    {k:'pxc', t:'$ por cobrar', num:true, cls:'n', v:x=>x.c.porCobrar, h:x=>'<span class="mono a">'+pesos(x.c.porCobrar)+'</span>'},
+    {k:'gen', t:'Comisión generada', num:true, cls:'n', v:x=>x.c.generado, h:x=>'<span class="mono">'+pesos(x.c.generado)+'</span>'},
+    {k:'bon', t:'Bonos ganados', num:true, cls:'n', v:x=>x.b.gano, h:x=>'<b class="mono v">'+x.b.gano+'</b>'
+        + (x.b.minimo ? ' <small class="txtMin">· '+x.b.minimo+' mín</small>' : '')}
+  ];
+  const s = k => bloques.reduce((t,x)=>t+k(x),0);
+  const tot = s(x=>x.c.total), com = s(x=>x.c.com), noc = s(x=>x.c.nocom);
+  const pie = '<td>Total del equipo</td>'
+    + '<td class="n"><b class="mono">'+tot+'</b></td>'
+    + '<td class="n"><b class="mono v">'+com+'</b></td>'
+    + '<td class="n"><b class="mono a">'+noc+'</b></td>'
+    + '<td class="n"><b class="mono m">'+porcentaje(pc(noc,tot))+'</b></td>'
+    + '<td class="n"><span class="mono v">'+pesos(s(x=>x.c.cobrado))+'</span></td>'
+    + '<td class="n"><span class="mono a">'+pesos(s(x=>x.c.porCobrar))+'</span></td>'
+    + '<td class="n"><span class="mono">'+pesos(s(x=>x.c.generado))+'</span></td>'
+    + '<td class="n"><b class="mono v">'+s(x=>x.b.gano)+'</b></td>';
+  return tablaOrdenable('equipo', cols, bloques, {pie, claseFila:x=>x.c.total?'':'cero'});
+}
+
 function pintarEquipo(filasPeriodo){
   /* Franja de bonos del equipo: cuántos se ganaron sobre el total de personas */
   const b = bonosDe(filasPeriodo);
@@ -2479,7 +2726,8 @@ function pintarEquipo(filasPeriodo){
     return x.c.total-a.c.total || a.jefe.nombre.localeCompare(x.jefe.nombre,'es');
   });
 
-  bloques.forEach(x=>{
+  if(ES_ESCRITORIO.matches && bloques.length) cont.appendChild(tablaEquipo(bloques));   // escritorio: tabla
+  else bloques.forEach(x=>{                                                           // celular: tarjetas
     const el = document.createElement('div');
     el.className = 'persona'+(x.c.total?'':' cero');
     const conGente = x.tam>1;
