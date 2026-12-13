@@ -2034,6 +2034,31 @@ function botonDesglose(){
                                         : 'Ver el desglose del pago de '+nombreCorto(EMPLEADO);
 }
 
+/* Una sola consulta por persona. Al vendedor se le pide desde que entra, así
+   al tocar el botón el desglose y su lugar ya están aquí (o en camino). */
+const DESGLOSES_EN_CAMINO = new Map();
+function pedirDesglose(emp){
+  if(DESGLOSES.has(emp.numero)) return Promise.resolve(DESGLOSES.get(emp.numero));
+  if(DESGLOSES_EN_CAMINO.has(emp.numero)) return DESGLOSES_EN_CAMINO.get(emp.numero);
+  const viaje = (async ()=>{
+    let r;
+    try{
+      [r] = await Promise.all([
+        llamarBackend({accion:'desglosePago', token:TOKEN, numero:emp.numero}, 45),
+        cargarRankings().catch(()=>{})          // para mostrar el ranking vigente
+      ]);
+    }catch(e){ r = {ok:false, error:'No se pudo consultar el desglose. Revisa tu señal y vuelve a intentar.'}; }
+    /* Si mientras tanto se actualizaron los datos o se cerró la sesión, ya no se guarda */
+    if(DESGLOSES_EN_CAMINO.get(emp.numero)===viaje){
+      DESGLOSES_EN_CAMINO.delete(emp.numero);
+      if(r && r.ok) DESGLOSES.set(emp.numero, r);
+    }
+    return r;
+  })();
+  DESGLOSES_EN_CAMINO.set(emp.numero, viaje);
+  return viaje;
+}
+
 async function abrirDesglose(){
   marcarActividad();
   const emp = EMPLEADO;
@@ -2041,16 +2066,7 @@ async function abrirDesglose(){
   $('veloPago').classList.remove('oculto');
   $('hojaPago').innerHTML = '<div class="tit" id="titPago">Desglose del pago</div>'
     + '<div class="cargando"><span class="punto"></span> Consultando el desglose…</div>';
-  let r = DESGLOSES.get(emp.numero);
-  if(!r){
-    try{
-      [r] = await Promise.all([
-        llamarBackend({accion:'desglosePago', token:TOKEN, numero:emp.numero}, 30),
-        cargarRankings().catch(()=>{})          // para mostrar el ranking vigente
-      ]);
-    }catch(e){ r = {ok:false, error:'No se pudo consultar el desglose. Revisa tu señal y vuelve a intentar.'}; }
-    if(r && r.ok) DESGLOSES.set(emp.numero, r);
-  }
+  const r = await pedirDesglose(emp);
   if(EMPLEADO!==emp || $('veloPago').classList.contains('oculto')) return;   // se cerró o cambió de persona
   pintarDesglose(emp, r);
 }
@@ -2084,12 +2100,12 @@ function pintarDesglose(emp, r){
              : '<div class="concepto"><span>Sin conceptos con pago esta semana</span><b>$0.00</b></div>')
          + '</div>'
          + '<div class="totalPago"><span>Total a pagar</span><b>'+pesosCts(r.total||0)+'</b></div>'
-         + '<div class="miLugar" id="miLugar"></div>'
+         + '<div class="miLugar" id="miLugar">'+(propio ? htmlMiLugar(r.lugares) : '')+'</div>'
          + '<div class="fuentePago">La información de este desglose proviene del <b>archivo oficial de comisiones generado en México</b>. '
          + 'Si tienes alguna duda o comentario sobre tu pago, consúltalo con tu <b>jefe inmediato</b>.</div>';
     }
     $('hojaPago').innerHTML = h + cerrar;
-    if(propio && r.encontrado) pintarMiLugar();
+    if(propio && r.encontrado && r.lugares===undefined) pintarMiLugar();   // backend anterior: llega aparte
   }
   $('btnCerrarPago').onclick = cerrarDesglose;
   $('btnCerrarPago').focus();
@@ -2127,7 +2143,7 @@ const VISTAS_PAGO = [
               nota:'Total pagado entre todos sus vendedores, también los que no tuvieron pago. Compara parejo a equipos de distinto tamaño.'}
 ];
 
-function olvidarPagos(){ DESGLOSES.clear(); PAGO_EQ = null; MI_LUGAR = null; }
+function olvidarPagos(){ DESGLOSES.clear(); DESGLOSES_EN_CAMINO.clear(); PAGO_EQ = null; MI_LUGAR = null; }
 
 async function mostrarRankingPago(){
   ALCANCE = 'pago';
@@ -2322,7 +2338,16 @@ function pintarRankingPago(){
   });
 }
 
-/* Vendedor: su lugar en el equipo, dentro de su propio desglose */
+/* Vendedor: su lugar en el equipo y en el distrito, dentro de su propio desglose */
+function htmlMiLugar(lugares){
+  const grupos = lugares ? [['En tu equipo', lugares.equipo], ['En todo el distrito', lugares.distrito]].filter(g=>g[1]) : [];
+  if(!grupos.length) return '';
+  return '<div class="t">Tu lugar esta semana</div>' + grupos.map(([t,l])=>
+      '<div class="lg"><span>'+t+'<small>por total pagado'
+      + (l.instalaciones ? ' · por instalaciones: '+ordinal(l.instalaciones) : '')+'</small></span>'
+      + '<span class="pos"><b>'+ordinal(l.total)+'</b> de '+l.de+'</span></div>').join('');
+}
+
 async function pintarMiLugar(){
   if(!USUARIO || puedeVerEquipo(USUARIO)) return;
   const quien = USUARIO;
@@ -2331,13 +2356,7 @@ async function pintarMiLugar(){
     catch(e){}                                        // sin lugar, el desglose sigue completo
   }
   const caja = $('miLugar');
-  if(!caja || !MI_LUGAR || USUARIO!==quien) return;
-  const grupos = [['En tu equipo', MI_LUGAR.equipo], ['En todo el distrito', MI_LUGAR.distrito]].filter(g=>g[1]);
-  if(!grupos.length) return;
-  caja.innerHTML = '<div class="t">Tu lugar esta semana</div>' + grupos.map(([t,l])=>
-      '<div class="lg"><span>'+t+'<small>por total pagado'
-      + (l.instalaciones ? ' · por instalaciones: '+ordinal(l.instalaciones) : '')+'</small></span>'
-      + '<span class="pos"><b>'+ordinal(l.total)+'</b> de '+l.de+'</span></div>').join('');
+  if(caja && USUARIO===quien) caja.innerHTML = htmlMiLugar(MI_LUGAR);
 }
 
 /* ==============================================================
@@ -3657,6 +3676,7 @@ function continuarDespuesDeEntrar(){
     armarGrupos().then(()=>{ pintarListaGente(); cargarEquipo(); });
     return;
   }
+  pedirDesglose(emp);                      // vendedor: su pago y su lugar quedan listos antes del clic
   verA(emp,{silencioso:false}).then(r=>{
     if(r==='conexion'){
       salir();
@@ -3772,7 +3792,7 @@ $('btnRefrescar').onclick = async ()=>{
       localStorage.removeItem(LLAVE_DIR);
       if(USUARIO) localStorage.removeItem('tp_eq_'+USUARIO.numero);
       if(ALCANCE==='lista'){ await armarGrupos(); pintarListaGente(); cargarEquipo(); } else cargarEquipo(); }
-    else if(EMPLEADO) await verA(EMPLEADO,{silencioso:true});
+    else if(EMPLEADO){ pedirDesglose(EMPLEADO); await verA(EMPLEADO,{silencioso:true}); }
   }finally{
     btn.disabled = false; btn.textContent = texto;
   }
