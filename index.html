@@ -133,6 +133,61 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .hojaPago .fuentePago{margin-top:14px;padding:11px 13px;border-radius:10px;border:1px solid var(--linea);background:var(--panel2);font-size:.82rem;line-height:1.45;color:var(--tenue)}
 .hojaPago .fuentePago b{color:var(--texto)}
 
+.hojaPago .miLugar{margin-top:12px;padding:12px 13px;border-radius:10px;border:1px solid var(--violeta);background:rgba(123,77,255,.14);font-size:.9rem}
+.hojaPago .miLugar .t{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--tenue);font-weight:800}
+.hojaPago .miLugar .lg{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px;font-weight:700}
+.hojaPago .miLugar .pos{white-space:nowrap;color:var(--tenue);font-size:.85rem}
+.hojaPago .miLugar b{font-family:var(--num);color:var(--ambar);font-size:1.25rem}
+.hojaPago .miLugar small{display:block;color:var(--tenue);font-weight:600;margin-top:3px}
+.hojaPago .miLugar:empty{display:none}
+
+/* ---------- Ranking de pago del equipo ---------- */
+.rpTit{font-size:1.15rem;font-weight:800;line-height:1.25}
+.rpFecha{font-size:.85rem;color:var(--tenue);margin:3px 0 12px}
+.rpFecha b{color:var(--ambar)}
+.rpRes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.rpRes div{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:11px 10px;font-size:.72rem;color:var(--tenue);font-weight:700;line-height:1.25}
+.rpRes b{display:block;font-family:var(--num);font-size:1.15rem;font-weight:800;color:var(--texto);letter-spacing:-.03em;margin-bottom:3px}
+.rpRes .v b{color:var(--menta)}
+.rpOport{border:1px solid var(--menta);background:rgba(37,208,125,.10);border-radius:var(--radio);padding:12px 13px;margin-bottom:12px;font-size:.88rem;line-height:1.45}
+.rpOport p{margin:0}
+.rpOport p + p{margin-top:6px}
+.rpOport b{font-family:var(--num);color:var(--menta)}
+.rpConc{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);padding:12px 13px;margin-bottom:14px}
+.rpConc summary{cursor:pointer;font-weight:800;font-size:.9rem;list-style-position:outside;margin-left:16px}
+.rpConc summary:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+.rpLinea{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--linea);font-size:.86rem}
+.rpLinea:first-child{border-top:0}
+.rpConc summary + .rpLinea{margin-top:10px}
+.rpLinea small{display:block;color:var(--tenue);font-size:.74rem;font-weight:600}
+.rpLinea b{font-family:var(--num);white-space:nowrap}
+.rpLinea.neg b{color:var(--coral)}
+.rpLinea.tot{font-weight:800}
+.rpLinea.tot b{color:var(--menta)}
+.rpChips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.rpChips button{padding:9px 13px;border-radius:99px;background:var(--panel);color:var(--tenue);border:1px solid var(--linea);font-weight:700;font-size:.84rem}
+.rpChips button[aria-pressed="true"]{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.rpNota{font-size:.8rem;color:var(--tenue);margin-bottom:10px}
+.rpNota i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 8px}
+.rpNota .ley{display:block;margin:4px 0 0 -8px;font-weight:700}
+.rpSec{font-size:.8rem;font-weight:700;color:var(--tenue);margin:16px 0 8px}
+.rpFila{background:var(--panel);border:1px solid var(--linea);border-radius:var(--radio);margin-bottom:8px;overflow:hidden}
+.rpFila.gris{opacity:.6;border-style:dashed}
+.rpFila>button,.rpFila>.fija{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:transparent;color:var(--texto);padding:12px 13px}
+.rpFila .lug{font-family:var(--num);font-weight:800;font-size:1.05rem;color:var(--tenue)}
+.rpFila .lug.top{color:var(--ambar)}
+.rpFila .nom{font-size:.88rem;font-weight:700;line-height:1.25}
+.rpFila .cif{font-family:var(--num);font-size:1.1rem;font-weight:800;white-space:nowrap;text-align:right}
+.rpFila .bar{grid-column:2/-1;display:flex;height:7px;margin-top:6px}
+.rpFila .bar i{display:block;height:100%}
+.rpFila .bar i:first-child{border-radius:99px 0 0 99px}
+.rpFila .bar i:last-child{border-radius:0 99px 99px 0}
+.rpFila .bar i:only-child{border-radius:99px}
+.rpCom{background:var(--ambar)} .rpBon{background:var(--menta)} .rpOtr{background:var(--cielo)} .rpUno{background:var(--violeta)}
+.rpFila .sub{grid-column:2/-1;font-size:.76rem;color:var(--tenue);font-weight:600;margin-top:5px;line-height:1.4}
+.rpDet{border-top:1px solid var(--linea);background:var(--panel2);padding:6px 13px 12px}
+.rpDet .btn{margin-top:8px;padding:11px;font-size:.9rem}
+
 /* ---------- Carga del archivo de comisiones (solo administradores) ---------- */
 .btnCarga{width:100%;padding:13px;border-radius:10px;background:transparent;color:var(--cielo);border:1px dashed var(--cielo);font-weight:800;font-size:.95rem;margin-bottom:14px}
 .btnCarga small{display:block;font-weight:600;font-size:.74rem;color:var(--tenue);margin-top:2px}
@@ -469,6 +524,15 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
   .tabla .miniT span{display:block}
   .tabla .miniT .ok{background:var(--menta)} .tabla .miniT .deber{background:var(--ambar)}
 
+  /* Ranking de pago: la lista a la izquierda y los conceptos siempre a la vista a la derecha */
+  .rpCuerpo{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,26vw,400px);gap:0 18px;align-items:start}
+  .rpCuerpo .rpLado{grid-column:2;grid-row:1;position:sticky;top:24px}
+  .rpCuerpo .rpLista{grid-column:1;grid-row:1}
+  .rpRes{gap:12px}
+  .rpRes div{padding:14px;font-size:.8rem}
+  .rpRes b{font-size:1.7rem}
+  .rpFila>button:hover{background:var(--panel2)}
+
   /* Detalles de uso con ratón */
   .barra:hover .col{filter:brightness(1.25)}
   .barras{scrollbar-width:thin;scrollbar-color:var(--linea) transparent}
@@ -557,6 +621,8 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
   </div>
   <button class="btnEquipo oculto" id="btnCalcEquipo"><span id="txtCalcEquipo">Ver resultados de mi equipo</span>
     <span class="estadoCalc" id="estadoCalc"></span></button>
+  <button class="btnDesglose oculto" id="btnRankPago"><span id="txtRankPago">Ranking de pago de mi equipo</span>
+    <small>Quién generó más esta semana, concepto por concepto</small></button>
   <button class="btn sec oculto" id="btnAccesos" style="margin:-6px 0 14px">Quién ha entrado a la app</button>
 
   <div class="conmutador" role="group" aria-label="Ver por">
@@ -587,6 +653,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--linea);font-s
     </div>
   </div>
   <div id="listaAccesos"></div>
+  <div id="vistaPago" class="oculto"></div>
 
   <div class="rotulo oculto" id="rotuloGente">Consulta a tus vendedores</div>
   <div class="gente oculto" id="listaGente"></div>
@@ -2016,10 +2083,12 @@ function pintarDesglose(emp, r){
              : '<div class="concepto"><span>Sin conceptos con pago esta semana</span><b>$0.00</b></div>')
          + '</div>'
          + '<div class="totalPago"><span>Total a pagar</span><b>'+pesosCts(r.total||0)+'</b></div>'
+         + '<div class="miLugar" id="miLugar"></div>'
          + '<div class="fuentePago">La información de este desglose proviene del <b>archivo oficial de comisiones generado en México</b>. '
          + 'Si tienes alguna duda o comentario sobre tu pago, consúltalo con tu <b>jefe inmediato</b>.</div>';
     }
     $('hojaPago').innerHTML = h + cerrar;
+    if(propio && r.encontrado) pintarMiLugar();
   }
   $('btnCerrarPago').onclick = cerrarDesglose;
   $('btnCerrarPago').focus();
@@ -2028,6 +2097,237 @@ function pintarDesglose(emp, r){
 function cerrarDesglose(){
   $('veloPago').classList.add('oculto');
   $('btnDesglose').focus();
+}
+
+/* ==============================================================
+   RANKING DE PAGO DEL EQUIPO
+   El jefe recibe a toda su gente con los conceptos de la semana una
+   sola vez; cambiar de vista, de nivel o de equipo se resuelve aquí.
+   El vendedor solo recibe su lugar, nunca nombres ni montos ajenos.
+   ============================================================== */
+const MIN_INST_PROMEDIO = 3;      // menos que eso no compite en "promedio por instalación"
+let PAGO_EQ = null, MI_LUGAR = null;
+let RP = {vista:'total', nivel:'vend', ruta:[], abiertas:new Set(), conceptos:null};
+
+const ordinal = n => n+'.º';
+const plural = (n, uno, varios) => n+' '+(n===1?uno:varios);
+const nInst = n => plural(n, 'instalación', 'instalaciones');
+const nombreConcepto = c => /^liberaci/i.test(c.concepto) ? 'Comisión (liberación)'
+  : c.tipo==='bono' ? c.concepto.charAt(0).toUpperCase()+c.concepto.slice(1).toLowerCase() : c.concepto;
+
+const VISTAS_PAGO = [
+  {k:'total', t:'Total pagado',          v:p=>p.total,          f:pesos, partes:['comision','bonos','otros'], nota:'Todo lo que se pagó: comisión, bonos y otros conceptos.'},
+  {k:'combo', t:'Comisión + bonos',      v:p=>p.comision+p.bonos, f:pesos, partes:['comision','bonos'], nota:'Solo comisión y bonos, sin los otros conceptos.'},
+  {k:'com',   t:'Comisión',              v:p=>p.comision,       f:pesos, partes:['comision'], nota:'Solo la comisión por sus instalaciones, sin bonos.'},
+  {k:'inst',  t:'Instalaciones',         v:p=>p.instalaciones,  f:n=>String(n), inst:true, nota:'Instalaciones que se pagaron esta semana.'},
+  {k:'prom',  t:'Promedio por instalación', v:p=>p.instalaciones ? p.comision/p.instalaciones : 0, f:pesos, inst:true,
+              nota:'Comisión entre instalaciones pagadas, sin bonos.'},
+  {k:'porv',  t:'Promedio por vendedor', v:p=>p.vendedores ? p.total/p.vendedores : 0, f:pesos, soloEquipos:true,
+              nota:'Total pagado entre todos sus vendedores, también los que no tuvieron pago. Compara parejo a equipos de distinto tamaño.'}
+];
+
+function olvidarPagos(){ DESGLOSES.clear(); PAGO_EQ = null; MI_LUGAR = null; }
+
+async function mostrarRankingPago(){
+  ALCANCE = 'pago';
+  ['btnCalcEquipo','btnRankPago','btnAccesos','rotuloGente','listaGente','btnDesglose','viendo'].forEach(i=>$(i).classList.add('oculto'));
+  RP = {vista:'total', nivel:'vend', ruta:[FOCO||USUARIO], abiertas:new Set(), conceptos:ES_ESCRITORIO.matches};
+  const atras = $('btnAtras');
+  atras.textContent = '‹ Volver';
+  atras.onclick = ()=>{
+    marcarActividad();
+    if(RP.ruta.length>1){ RP.ruta.pop(); RP.abiertas.clear(); RP.nivel = RP.nivelAntes || 'vend'; pintarRankingPago(); return; }
+    atras.onclick = subirNivel; mostrarInicioJefe(FOCO, false);
+  };
+  atras.classList.remove('oculto');
+  $('vistaPago').classList.remove('oculto');
+  await traerRankingPago();
+}
+
+async function traerRankingPago(){
+  const quien = USUARIO;
+  if(!PAGO_EQ){
+    $('vistaPago').innerHTML = '<div class="cargando"><span class="punto"></span> Consultando el pago del equipo…</div>';
+    let r;
+    try{ [r] = await Promise.all([llamarBackend({accion:'rankingPago', token:TOKEN}, 45), cargarDirectorio()]); }
+    catch(e){ r = {ok:false, error:'No se pudo consultar el ranking. Revisa tu señal y vuelve a intentar.'}; }
+    if(USUARIO!==quien) return;                       // se cerró la sesión mientras tanto
+    if(!r || !r.ok || !r.personas){
+      let msg = (r && r.error) || 'No se pudo consultar el ranking.';
+      if(/acci[oó]n desconocida/i.test(msg)) msg = 'El ranking todavía no está disponible. Intenta más tarde.';
+      if(/sesi[oó]n/i.test(msg)) msg = 'Tu sesión se venció. Sal y vuelve a entrar.';
+      if(ALCANCE==='pago') $('vistaPago').innerHTML = '<div class="vacio">'+esc(msg)+'</div>';
+      return;
+    }
+    PAGO_EQ = r;
+  }
+  if(ALCANCE==='pago') pintarRankingPago();
+}
+
+/* Vendedores que cuelgan de una persona, a cualquier nivel */
+function genteDePago(persona){
+  const linea = new Set([persona, ...descendencia(persona.numero)].map(p=>claveNum(p.numero)));
+  return PAGO_EQ.personas.filter(p=>claveNum(p.numero)!==claveNum(persona.numero)
+    && (linea.has(claveNum(p.numero)) || (p.lider && linea.has(claveNum(p.lider)))));
+}
+
+/* Un equipo como si fuera una persona: la suma de los suyos */
+function sumarPago(persona, gente){
+  const s = {numero:persona.numero, nombre:persona.nombre, equipo:persona, vendedores:gente.length,
+             conPagoN:0, comision:0, bonos:0, otros:0, total:0, instalaciones:0, conceptos:[]};
+  const conc = new Map();
+  gente.filter(p=>p.conPago).forEach(p=>{
+    s.conPagoN++;
+    ['comision','bonos','otros','total','instalaciones'].forEach(k=>{ s[k] += p[k]||0; });
+    p.conceptos.forEach(c=>{
+      if(!conc.has(c.concepto)) conc.set(c.concepto, {concepto:c.concepto, tipo:c.tipo, monto:0, personas:0});
+      const x = conc.get(c.concepto); x.monto += c.monto; x.personas++;
+    });
+  });
+  s.conPago = s.conPagoN>0;
+  s.conceptos = [...conc.values()].sort((a,b)=>b.monto-a.monto);
+  return s;
+}
+
+const lineaConcepto = (c, extra) => '<div class="rpLinea'+(c.monto<0?' neg':'')+'"><span>'+esc(nombreConcepto(c))
+  + (extra ? '<small>'+extra+'</small>' : '')+'</span><b>'+pesosCts(c.monto)+'</b></div>';
+
+function filaPago(p, vista, lugar, tope){
+  const val = vista.v(p), abierta = RP.abiertas.has(p.numero);
+  const ancho = n => Math.max(0, tope>0 ? n/tope*100 : 0);
+  const clase = {comision:'rpCom', bonos:'rpBon', otros:'rpOtr'};
+  const bar = vista.partes
+    ? vista.partes.filter(k=>p[k]>0).map(k=>'<i class="'+clase[k]+'" style="width:'+ancho(p[k])+'%"></i>').join('')
+    : '<i class="rpUno" style="width:'+ancho(val)+'%"></i>';
+  const sub = [p.equipo ? p.conPagoN+' de '+plural(p.vendedores,'vendedor','vendedores')+' con pago' : '',
+    PAGO_EQ.conInstalaciones ? nInst(p.instalaciones) : '',
+    p.comision ? 'comisión '+pesos(p.comision) : '', p.bonos ? 'bonos '+pesos(p.bonos) : '',
+    p.otros ? 'otros '+(p.otros<0?'-':'')+pesos(Math.abs(p.otros)) : ''].filter(Boolean).join(' · ');
+  let h = '<div class="rpFila"><button data-num="'+esc(p.numero)+'" aria-expanded="'+abierta+'">'
+    + '<span class="lug'+(lugar && lugar<=3?' top':'')+'">'+(lugar||'–')+'</span><span class="nom">'+esc(p.nombre)+'</span>'
+    + '<span class="cif">'+vista.f(val)+'</span><span class="bar">'+bar+'</span><span class="sub">'+sub+'</span></button>';
+  if(abierta){
+    h += '<div class="rpDet">'
+      + p.conceptos.map(c=>lineaConcepto(c, p.equipo ? plural(c.personas,'persona','personas') : '')).join('')
+      + '<div class="rpLinea tot"><span>Total a pagar</span><b>'+pesosCts(p.total)+'</b></div>'
+      + (p.equipo ? '<button class="btn sec" data-equipo="'+esc(p.numero)+'">Ver a los vendedores de '+esc(nombreCorto(p))+' ›</button>' : '')
+      + '</div>';
+  }
+  return h + '</div>';
+}
+
+/* Lo que el equipo puede ganar con un poco más, siempre en positivo */
+function oportunidadPago(gente){
+  if(!PAGO_EQ.conInstalaciones) return '';
+  const con = gente.filter(p=>p.conPago && p.instalaciones>0);
+  if(con.length<3) return '';
+  const media = l => l.reduce((t,p)=>t+p.total,0)/l.length;
+  const prom = con.reduce((t,p)=>t+p.instalaciones,0)/con.length;
+  const cerca = con.filter(p=>p.instalaciones<prom && p.instalaciones+1>=prom).length;
+  const mas = con.filter(p=>p.instalaciones>=5), menos = con.filter(p=>p.instalaciones<5);
+  const frases = [];
+  if(mas.length && menos.length && media(mas)>media(menos))
+    frases.push('Con 5 o más instalaciones el pago promedio fue de <b>'+pesos(media(mas))+'</b>; con menos de 5, de <b>'+pesos(media(menos))+'</b>.');
+  if(cerca) frases.push('<b>'+cerca+'</b> '+(cerca===1?'vendedor está':'vendedores están')+' a una instalación de alcanzar el promedio del equipo ('
+    + (Math.round(prom*10)/10)+').');
+  return frases.length ? '<div class="rpOport">'+frases.map(f=>'<p>'+f+'</p>').join('')+'</div>' : '';
+}
+
+function pintarRankingPago(){
+  const raiz = RP.ruta[RP.ruta.length-1];
+  const gente = genteDePago(raiz), todo = sumarPago(raiz, gente);
+  const caja = $('vistaPago');
+  const propio = USUARIO && claveNum(raiz.numero)===claveNum(USUARIO.numero);
+  let h = '<div class="rpTit">'+(propio ? 'Ranking de pago de mi equipo' : 'Ranking de pago · '+esc(raiz.nombre))+'</div>'
+    + '<div class="rpFecha">Pago del <b>'+esc(String(PAGO_EQ.fecha||'').toLowerCase())+'</b></div>';
+  if(!gente.length){ caja.innerHTML = h+'<div class="vacio">No hay vendedores registrados en este equipo.</div>'; return; }
+
+  /* Niveles: vendedores siempre; coaches y líderes solo si hay al menos dos que comparar */
+  const jefes = descendencia(raiz.numero);
+  const niveles = [{k:'vend', t:'Vendedores'}];
+  const equipos = {};
+  [['coach','Coaches',/^coach/],['lider','Líderes',/^lider/]].forEach(([k,t,re])=>{
+    const l = jefes.filter(p=>re.test(norm(p.posicion))).map(p=>sumarPago(p, genteDePago(p))).filter(x=>x.vendedores);
+    if(l.length>1){ equipos[k] = l; niveles.push({k,t}); }
+  });
+  if(!niveles.some(n=>n.k===RP.nivel)) RP.nivel = 'vend';
+  const enEquipos = RP.nivel!=='vend';
+  const vistas = VISTAS_PAGO.filter(v=>(!v.inst || PAGO_EQ.conInstalaciones) && (!v.soloEquipos || enEquipos));
+  const vista = vistas.find(v=>v.k===RP.vista) || vistas[0];
+  RP.vista = vista.k;
+
+  h += '<div class="rpRes"><div class="v"><b>'+pesos(todo.total)+'</b>pagado al equipo</div>'
+    + '<div><b>'+(PAGO_EQ.conInstalaciones ? todo.instalaciones : '—')+'</b>instalaciones pagadas</div>'
+    + '<div><b>'+pesos(todo.total/gente.length)+'</b>promedio por vendedor</div></div>'
+    + oportunidadPago(gente);
+
+  const conceptos = '<details class="rpConc"'+(RP.conceptos?' open':'')+'><summary>Qué conceptos se pagaron</summary>'
+    + todo.conceptos.map(c=>lineaConcepto(c, plural(c.personas,'persona','personas')
+        + (todo.total>0 ? ' · '+(Math.round(c.monto/todo.total*1000)/10)+'% del total' : ''))).join('')
+    + '<div class="rpLinea tot"><span>Total a pagar</span><b>'+pesosCts(todo.total)+'</b></div></details>';
+
+  const lista = enEquipos ? equipos[RP.nivel] : gente;
+  const conPago = lista.filter(p=>p.conPago), sinPago = lista.filter(p=>!p.conPago);
+  const compite = p => vista.k!=='prom' || enEquipos || p.instalaciones>=MIN_INST_PROMEDIO;
+  const orden = (a,b)=>vista.v(b)-vista.v(a) || b.total-a.total || a.nombre.localeCompare(b.nombre,'es');
+  const dentro = conPago.filter(compite).sort(orden), aparte = conPago.filter(p=>!compite(p)).sort(orden);
+  const tope = Math.max(0, ...conPago.map(p=>vista.partes
+      ? vista.partes.reduce((t,k)=>t+Math.max(0,p[k]),0) : vista.v(p)));
+  const lugar = p => 1 + dentro.filter(x=>vista.v(x)>vista.v(p)).length;
+
+  const ley = {comision:['rpCom','Comisión'], bonos:['rpBon','Bonos'], otros:['rpOtr','Otros']};
+  let l = (niveles.length>1 ? '<div class="conmutador" role="group" aria-label="A quién comparar">'
+        + niveles.map(n=>'<button data-nivel="'+n.k+'" aria-pressed="'+(n.k===RP.nivel)+'">'+n.t+'</button>').join('')+'</div>' : '')
+    + '<div class="rpChips" role="group" aria-label="Ordenar por">'
+    + vistas.map(v=>'<button data-vista="'+v.k+'" aria-pressed="'+(v.k===vista.k)+'">'+v.t+'</button>').join('')+'</div>'
+    + '<div class="rpNota">'+vista.nota
+    + (vista.k==='prom' && !enEquipos ? ' Compiten quienes tienen '+MIN_INST_PROMEDIO+' o más.' : '')
+    + (PAGO_EQ.conInstalaciones ? '' : ' Las vistas por instalaciones no están disponibles: el acumulado de comisiones todavía no trae esta semana de pago.')
+    + (vista.partes && vista.partes.length>1 ? '<span class="ley">'+vista.partes.map(k=>'<i class="'+ley[k][0]+'"></i>'+ley[k][1]).join('')+'</span>' : '')
+    + '</div>'
+    + dentro.map(p=>filaPago(p, vista, lugar(p), tope)).join('');
+  if(aparte.length) l += '<div class="rpSec">Con menos de '+MIN_INST_PROMEDIO+' instalaciones (sin lugar en esta vista)</div>'
+    + aparte.map(p=>filaPago(p, vista, 0, tope)).join('');
+  if(sinPago.length) l += '<div class="rpSec">Sin pago esta semana ('+sinPago.length+'): aquí está la mayor oportunidad</div>'
+    + sinPago.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(p=>'<div class="rpFila gris"><div class="fija"><span class="lug">–</span><span class="nom">'
+        + esc(p.nombre)+'</span><span class="cif">$0</span></div></div>').join('');
+
+  caja.innerHTML = h + '<div class="rpCuerpo"><div class="rpLado">'+conceptos+'</div><div class="rpLista">'+l+'</div></div>';
+
+  const det = caja.querySelector('details');
+  det.addEventListener('toggle', ()=>{ RP.conceptos = det.open; });
+  const alTocar = (sel, fn) => caja.querySelectorAll(sel).forEach(b=>{ b.onclick = ()=>{ marcarActividad(); fn(b); }; });
+  /* Se repinta todo: el foco vuelve al mismo botón para quien usa teclado */
+  const repintar = sel => { pintarRankingPago(); const b = [...caja.querySelectorAll('button')].find(sel); if(b) b.focus({preventScroll:true}); };
+  alTocar('[data-vista]', b=>{ RP.vista = b.dataset.vista; repintar(x=>x.dataset.vista===RP.vista); });
+  alTocar('[data-nivel]', b=>{ RP.nivel = b.dataset.nivel; RP.abiertas.clear(); repintar(x=>x.dataset.nivel===RP.nivel); });
+  alTocar('[data-num]', b=>{ const n = b.dataset.num;
+    if(!RP.abiertas.delete(n)) RP.abiertas.add(n);
+    repintar(x=>x.dataset.num===n); });
+  alTocar('[data-equipo]', b=>{
+    const x = lista.find(e=>e.numero===b.dataset.equipo);
+    if(!x) return;
+    RP.nivelAntes = RP.nivel; RP.ruta.push(x.equipo); RP.nivel = 'vend'; RP.abiertas.clear();
+    pintarRankingPago(); window.scrollTo(0,0);
+  });
+}
+
+/* Vendedor: su lugar en el equipo, dentro de su propio desglose */
+async function pintarMiLugar(){
+  if(!USUARIO || puedeVerEquipo(USUARIO)) return;
+  const quien = USUARIO;
+  if(!MI_LUGAR){
+    try{ const r = await llamarBackend({accion:'rankingPago', token:TOKEN}, 45); if(USUARIO===quien && r && r.ok) MI_LUGAR = r; }
+    catch(e){}                                        // sin lugar, el desglose sigue completo
+  }
+  const caja = $('miLugar');
+  if(!caja || !MI_LUGAR || USUARIO!==quien) return;
+  const grupos = [['En tu equipo', MI_LUGAR.equipo], ['En todo el distrito', MI_LUGAR.distrito]].filter(g=>g[1]);
+  if(!grupos.length) return;
+  caja.innerHTML = '<div class="t">Tu lugar esta semana</div>' + grupos.map(([t,l])=>
+      '<div class="lg"><span>'+t+'<small>por total pagado'
+      + (l.instalaciones ? ' · por instalaciones: '+ordinal(l.instalaciones) : '')+'</small></span>'
+      + '<span class="pos"><b>'+ordinal(l.total)+'</b> de '+l.de+'</span></div>').join('');
 }
 
 /* ==============================================================
@@ -2217,7 +2517,7 @@ async function enviarCarga(){
       '<button class="btn sec" id="btnCargaCerrar">Cerrar</button>');
     return;
   }
-  DESGLOSES.clear();                     // el desglose nuevo se vuelve a pedir
+  olvidarPagos();                        // el desglose y el ranking nuevos se vuelven a pedir
   const c = r.comisiones || {}, d = r.desglose || {};
   const n = v => Number(v||0).toLocaleString('es-MX');
   pintarCarga('<div class="archivo">'+esc(datos.archivo)+'</div>'
@@ -2228,6 +2528,8 @@ async function enviarCarga(){
     + '<div class="paso2 ok"><div class="t">DESGLOCE DEL PAGO</div>'
     +   '<b>'+n(d.personas)+'</b> personas de LA LAGUNA (de '+n(d.enArchivo)+' en el archivo)'
     +   (d.fecha ? ' · pago: '+esc(d.fecha) : '')+'.</div>'
+    + (r.historial && r.historial.guardadas ? '<div class="paso2 ok"><div class="t">HISTORIAL PAGO</div>La semana quedó guardada para comparar después.</div>'
+       : r.historial ? '<div class="paso2 mal"><div class="t">HISTORIAL PAGO</div>No se guardó la semana: '+esc(r.historial.error||r.historial.motivo||'')+'. La carga sí quedó completa.</div>' : '')
     + '<div class="pie-nota" style="margin-top:10px">Listo. Usa <b>Actualizar datos</b> para ver la información nueva.</div>',
     '<button class="btn" id="btnCargaCerrar">Cerrar</button>');
 }
@@ -3028,7 +3330,7 @@ function pintarListaGente(){
 /* Panel de accesos: toda la línea del jefe, agrupada por nivel */
 async function mostrarAccesos(){
   ALCANCE = 'accesos';
-  ['btnCalcEquipo','btnAccesos','rotuloGente','listaGente','btnDesglose'].forEach(i=>$(i).classList.add('oculto'));
+  ['btnCalcEquipo','btnRankPago','btnAccesos','rotuloGente','listaGente','btnDesglose'].forEach(i=>$(i).classList.add('oculto'));
   ['subvista','totalesInst','totalesPago','totalesEquipo','rotuloPersonas','personas',
    'rotuloLista','lista','bono','btnCSV','notaPago','leyendaPago'].forEach(i=>$(i).classList.add('oculto'));
   document.querySelector('.grafica').classList.add('oculto');
@@ -3144,7 +3446,8 @@ function mostrarInicioJefe(persona, apilar){
   FOCO = persona || FOCO || USUARIO;
 
   ALCANCE = 'lista';
-  ['btnCalcEquipo','btnAccesos','rotuloGente','listaGente'].forEach(i=>$(i).classList.remove('oculto'));
+  ['btnCalcEquipo','btnRankPago','btnAccesos','rotuloGente','listaGente'].forEach(i=>$(i).classList.remove('oculto'));
+  $('vistaPago').classList.add('oculto');
   ['subvista','totalesInst','totalesPago','totalesEquipo','rotuloPersonas','personas',
    'rotuloLista','lista','bono','btnCSV','notaPago','leyendaPago'].forEach(i=>$(i).classList.add('oculto'));
   document.querySelector('.grafica').classList.add('oculto');
@@ -3154,6 +3457,7 @@ function mostrarInicioJefe(persona, apilar){
   $('txtCalcEquipo').textContent = propio
       ? 'Ver resultados de mi equipo'
       : 'Ver resultados de ' + nombreCorto(FOCO);
+  $('txtRankPago').textContent = 'Ranking de pago de ' + (propio ? 'mi equipo' : nombreCorto(FOCO));
   pintarNivel();
   pintarListaGente();
   encabezado('');
@@ -3187,7 +3491,7 @@ function mostrarEquipo(){
   ALCANCE = 'equipo';
   $('resumenAccesos').classList.add('oculto');
   $('listaAccesos').innerHTML='';
-  ['btnCalcEquipo','btnAccesos','rotuloGente','listaGente','btnDesglose'].forEach(i=>$(i).classList.add('oculto'));
+  ['btnCalcEquipo','btnRankPago','btnAccesos','rotuloGente','listaGente','btnDesglose'].forEach(i=>$(i).classList.add('oculto'));
   document.querySelector('.grafica').classList.remove('oculto');
   document.querySelector('.conmutador').classList.remove('oculto');
   PERIODO = null;
@@ -3215,7 +3519,7 @@ function volverAMio(){
 
 async function verA(emp,{silencioso=false}={}){
   ALCANCE = 'mi';
-  ['btnCalcEquipo','btnAccesos','btnAtras','rotuloGente','listaGente'].forEach(i=>$(i).classList.add('oculto'));
+  ['btnCalcEquipo','btnRankPago','btnAccesos','btnAtras','rotuloGente','listaGente'].forEach(i=>$(i).classList.add('oculto'));
   $('resumenAccesos').classList.add('oculto'); $('listaAccesos').innerHTML='';
   document.querySelector('.grafica').classList.remove('oculto');
   document.querySelector('.conmutador').classList.remove('oculto');
@@ -3368,8 +3672,9 @@ function salir(porTiempo){
   mostrarPasoNumero();
   $('viendo').classList.add('oculto');
   $('avisoCarga').classList.add('oculto');
-  ['btnCalcEquipo','btnAccesos','btnAtras','rotuloGente','listaGente','btnDesglose','veloPago','btnCarga','veloCarga'].forEach(i=>$(i).classList.add('oculto'));
-  $('hojaPago').innerHTML=''; DESGLOSES.clear();
+  ['btnCalcEquipo','btnRankPago','btnAccesos','btnAtras','rotuloGente','listaGente','btnDesglose','veloPago','btnCarga','veloCarga'].forEach(i=>$(i).classList.add('oculto'));
+  $('hojaPago').innerHTML=''; olvidarPagos();
+  $('vistaPago').classList.add('oculto'); $('vistaPago').innerHTML='';
   $('hojaCarga').innerHTML=''; CARGA_LISTA=null;
   $('resumenAccesos').classList.add('oculto'); $('listaAccesos').innerHTML='';
   document.querySelector('.grafica').classList.remove('oculto');
@@ -3435,6 +3740,7 @@ $('pinNuevo2').addEventListener('keydown',e=>{ if(e.key==='Enter') $('btnGuardar
 $('btnSalir').onclick = salir;
 $('btnCSV').onclick = descargarCSV;
 $('btnDesglose').onclick = abrirDesglose;
+$('btnRankPago').onclick = ()=>{ marcarActividad(); mostrarRankingPago(); };
 $('btnCarga').onclick = abrirCarga;
 $('archivoCarga').addEventListener('change', archivoElegido);
 $('veloCarga').addEventListener('click', e=>{ if(e.target===$('veloCarga')) cerrarCarga(); });
@@ -3449,9 +3755,10 @@ $('btnRefrescar').onclick = async ()=>{
   btn.disabled = true; btn.textContent = 'Actualizando…';
   try{
     RK_FORZAR = true;
-    DESGLOSES.clear();                 // el desglose también se vuelve a pedir
+    olvidarPagos();                    // desglose y ranking de pago también se vuelven a pedir
     await cargarRankings().catch(()=>{});
-    if(ALCANCE==='equipo' || ALCANCE==='lista'){ EQ_FILAS=[]; GRUPOS=null; DIRECTORIO=null; CARGA_EQ='no';
+    if(ALCANCE==='pago') await traerRankingPago();
+    else if(ALCANCE==='equipo' || ALCANCE==='lista'){ EQ_FILAS=[]; GRUPOS=null; DIRECTORIO=null; CARGA_EQ='no';
       localStorage.removeItem(LLAVE_DIR);
       if(USUARIO) localStorage.removeItem('tp_eq_'+USUARIO.numero);
       if(ALCANCE==='lista'){ await armarGrupos(); pintarListaGente(); cargarEquipo(); } else cargarEquipo(); }
