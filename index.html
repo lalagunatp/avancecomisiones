@@ -177,6 +177,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .rpFila .lug{font-family:var(--num);font-weight:800;font-size:1.05rem;color:var(--tenue)}
 .rpFila .lug.top{color:var(--ambar)}
 .rpFila .nom{font-size:.88rem;font-weight:700;line-height:1.25}
+.rpFila .nom small{font-size:.74rem;font-weight:600;color:var(--cielo);margin-left:6px}
 .rpFila .cif{font-family:var(--num);font-size:1.1rem;font-weight:800;white-space:nowrap;text-align:right}
 .rpFila .bar{grid-column:2/-1;display:flex;height:7px;margin-top:6px}
 .rpFila .bar i{display:block;height:100%}
@@ -2192,7 +2193,15 @@ function sumarPago(persona, gente){
 const lineaConcepto = (c, extra) => '<div class="rpLinea'+(c.monto<0?' neg':'')+'"><span>'+esc(nombreConcepto(c))
   + (extra ? '<small>'+extra+'</small>' : '')+'</span><b>'+pesosCts(c.monto)+'</b></div>';
 
-function filaPago(p, vista, lugar, tope){
+/* Nombre del vendedor y, a un lado, su coach. Si toda la lista es del mismo
+   coach no se repite en cada renglón. */
+function nombreConCoach(p, verCoach){
+  const jefe = verCoach && !p.equipo && p.lider && (DIRECTORIO||[]).find(d=>claveNum(d.numero)===claveNum(p.lider));
+  return '<span class="nom">'+esc(p.nombre)
+    + (jefe ? ' <small>'+(/^coach/.test(norm(jefe.posicion)) ? 'Coach' : 'Líder')+': '+esc(jefe.nombre)+'</small>' : '')+'</span>';
+}
+
+function filaPago(p, vista, lugar, tope, verCoach){
   const val = vista.v(p), abierta = RP.abiertas.has(p.numero);
   const ancho = n => Math.max(0, tope>0 ? n/tope*100 : 0);
   const clase = {comision:'rpCom', bonos:'rpBon', otros:'rpOtr'};
@@ -2204,7 +2213,7 @@ function filaPago(p, vista, lugar, tope){
     p.comision ? 'comisión '+pesos(p.comision) : '', p.bonos ? 'bonos '+pesos(p.bonos) : '',
     p.otros ? 'otros '+(p.otros<0?'-':'')+pesos(Math.abs(p.otros)) : ''].filter(Boolean).join(' · ');
   let h = '<div class="rpFila"><button data-num="'+esc(p.numero)+'" aria-expanded="'+abierta+'">'
-    + '<span class="lug'+(lugar && lugar<=3?' top':'')+'">'+(lugar||'–')+'</span><span class="nom">'+esc(p.nombre)+'</span>'
+    + '<span class="lug'+(lugar && lugar<=3?' top':'')+'">'+(lugar||'–')+'</span>'+nombreConCoach(p, verCoach)
     + '<span class="cif">'+vista.f(val)+'</span><span class="bar">'+bar+'</span><span class="sub">'+sub+'</span></button>';
   if(abierta){
     h += '<div class="rpDet">'
@@ -2267,6 +2276,7 @@ function pintarRankingPago(){
     + '<div class="rpLinea tot"><span>Total a pagar</span><b>'+pesosCts(todo.total)+'</b></div></details>';
 
   const lista = enEquipos ? equipos[RP.nivel] : gente;
+  const verCoach = new Set(gente.map(p=>claveNum(p.lider))).size > 1;
   const conPago = lista.filter(p=>p.conPago), sinPago = lista.filter(p=>!p.conPago);
   const compite = p => vista.k!=='prom' || enEquipos || p.instalaciones>=MIN_INST_PROMEDIO;
   const orden = (a,b)=>vista.v(b)-vista.v(a) || b.total-a.total || a.nombre.localeCompare(b.nombre,'es');
@@ -2285,12 +2295,12 @@ function pintarRankingPago(){
     + (PAGO_EQ.conInstalaciones ? '' : ' Las vistas por instalaciones no están disponibles: el acumulado de comisiones todavía no trae esta semana de pago.')
     + (vista.partes && vista.partes.length>1 ? '<span class="ley">'+vista.partes.map(k=>'<i class="'+ley[k][0]+'"></i>'+ley[k][1]).join('')+'</span>' : '')
     + '</div>'
-    + dentro.map(p=>filaPago(p, vista, lugar(p), tope)).join('');
+    + dentro.map(p=>filaPago(p, vista, lugar(p), tope, verCoach)).join('');
   if(aparte.length) l += '<div class="rpSec">Con menos de '+MIN_INST_PROMEDIO+' instalaciones (sin lugar en esta vista)</div>'
-    + aparte.map(p=>filaPago(p, vista, 0, tope)).join('');
+    + aparte.map(p=>filaPago(p, vista, 0, tope, verCoach)).join('');
   if(sinPago.length) l += '<div class="rpSec">Sin pago esta semana ('+sinPago.length+'): aquí está la mayor oportunidad</div>'
-    + sinPago.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(p=>'<div class="rpFila gris"><div class="fija"><span class="lug">–</span><span class="nom">'
-        + esc(p.nombre)+'</span><span class="cif">$0</span></div></div>').join('');
+    + sinPago.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(p=>'<div class="rpFila gris"><div class="fija"><span class="lug">–</span>'
+        + nombreConCoach(p, verCoach)+'<span class="cif">$0</span></div></div>').join('');
 
   caja.innerHTML = h + '<div class="rpCuerpo"><div class="rpLado">'+conceptos+'</div><div class="rpLista">'+l+'</div></div>';
 
