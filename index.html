@@ -141,6 +141,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ambar);outline-
 .hojaPago .miLugar small{display:block;color:var(--tenue);font-weight:600;margin-top:3px}
 .hojaPago .miLugar:empty{display:none}
 
+/* ---------- Felicitación a los primeros lugares ---------- */
+#fiesta{position:fixed;inset:0;width:100%;height:100%;z-index:80;pointer-events:none}
+.logro{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 13px;border-radius:12px;border:1px solid var(--violeta);background:linear-gradient(120deg,rgba(123,77,255,.28),rgba(255,46,126,.16))}
+.logro .ico{font-size:2rem;line-height:1}
+.logro b{display:block;font-size:1.05rem;font-weight:800}
+.logro span{font-size:.86rem;line-height:1.35}
+.logro button{display:block;margin-top:8px;padding:8px 13px;border-radius:99px;background:var(--violeta);color:#fff;font-weight:700;font-size:.84rem}
+.logro.n1{border:2px solid var(--ambar);background:linear-gradient(120deg,rgba(255,176,32,.34),rgba(255,46,126,.20))}
+.logro.n1 .ico{font-size:3rem;animation:trofeo 1s ease-in-out 5}
+.logro.n1 b{font-size:1.35rem;color:#FFD36B}
+.hojaPago.campeon{border-color:var(--ambar);animation:halo 1.5s ease-in-out 4}
+@keyframes trofeo{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.18)}}
+@keyframes halo{0%,100%{box-shadow:0 0 0 rgba(255,176,32,0)}50%{box-shadow:0 0 46px rgba(255,176,32,.65)}}
+@media (prefers-reduced-motion:reduce){.logro.n1 .ico,.hojaPago.campeon{animation:none}}
+
 /* ---------- Ranking de pago del equipo ---------- */
 .rpTit{font-size:1.15rem;font-weight:800;line-height:1.25}
 .rpFecha{font-size:.85rem;color:var(--tenue);margin:3px 0 12px}
@@ -2074,6 +2089,7 @@ async function abrirDesglose(){
 function pintarDesglose(emp, r){
   const propio = !USUARIO || emp.numero===USUARIO.numero;
   const cerrar = '<button class="btn sec" id="btnCerrarPago">Cerrar</button>';
+  terminarFiesta(); $('hojaPago').classList.remove('campeon');
   let h = '<div class="tit" id="titPago">Desglose del pago</div>';
   if(!r || !r.ok){
     let msg = (r && r.error) || 'No se pudo consultar el desglose.';
@@ -2082,7 +2098,7 @@ function pintarDesglose(emp, r){
     $('hojaPago').innerHTML = h + '<div class="vacio">'+esc(msg)+'</div>' + cerrar;
   }else{
     const rk = ultimoRanking(emp) || '';
-    h += (r.fecha ? '<div class="fecha">Fecha de pago: '+esc(r.fecha)+'</div>' : '')
+    h += '<div id="logro" role="status"></div>' + (r.fecha ? '<div class="fecha">Fecha de pago: '+esc(r.fecha)+'</div>' : '')
        + '<div class="quien">'
        +   '<div class="nom">'+esc(r.nombre||emp.nombre)+' <span class="num">- '+esc(r.numero||emp.numero)+'</span></div>'
        +   '<div class="meta">Distrito: <b>'+esc(r.distrito||emp.distrito||'—')+'</b></div>'
@@ -2108,10 +2124,12 @@ function pintarDesglose(emp, r){
     if(propio && r.encontrado && r.lugares===undefined) pintarMiLugar();   // backend anterior: llega aparte
   }
   $('btnCerrarPago').onclick = cerrarDesglose;
-  $('btnCerrarPago').focus();
+  $('btnCerrarPago').focus({preventScroll:true});      // que se vea desde arriba, con la felicitación
+  if(propio && r && r.ok && r.encontrado) felicitar(r.lugares);
 }
 
 function cerrarDesglose(){
+  terminarFiesta();
   $('veloPago').classList.add('oculto');
   $('btnDesglose').focus();
 }
@@ -2348,6 +2366,127 @@ function htmlMiLugar(lugares){
       + '<span class="pos"><b>'+ordinal(l.total)+'</b> de '+l.de+'</span></div>').join('');
 }
 
+/* ---- Felicitación: 3 primeros del equipo y 15 primeros del distrito ----
+   Cuenta el lugar por total pagado. Nivel 1: primer lugar del equipo o del
+   distrito (la más llamativa). Nivel 2: 2.º y 3.º del equipo o del distrito.
+   Nivel 3: del 4.º al 15.º del distrito. */
+const TOPE_EQUIPO = 3, TOPE_DISTRITO = 15;
+let FIESTA = null;
+
+function logroDe(lugares){
+  const e = lugares && lugares.equipo, d = lugares && lugares.distrito;
+  const enE = e && e.total<=TOPE_EQUIPO, enD = d && d.total<=TOPE_DISTRITO;
+  if(!enE && !enD) return null;
+  const mejor = Math.min(enE ? e.total : 99, enD ? d.total : 99);
+  const lugar = n => (n===1||n===3 ? n+'.er' : n+'.º')+' lugar';
+  return {nivel: mejor===1 ? 1 : mejor<=3 ? 2 : 3, mejor,
+    texto: [enE ? lugar(e.total)+' de tu equipo' : '', enD ? lugar(d.total)+' de todo el distrito' : ''].filter(Boolean).join(' y ')};
+}
+
+function felicitar(lugares){
+  const l = logroDe(lugares), caja = $('logro');
+  if(!l || !caja) return;
+  const ico = l.nivel===1 ? '🏆' : l.mejor===2 ? '🥈' : l.mejor===3 ? '🥉' : '🌟';
+  const tit = l.nivel===1 ? '¡Eres número uno!' : l.nivel===2 ? '¡Felicidades, estás en el podio!' : '¡Felicidades, estás entre los mejores!';
+  const quieto = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  caja.innerHTML = '<div class="logro n'+l.nivel+'"><span class="ico" aria-hidden="true">'+ico+'</span><span><b>'+tit+'</b>'
+    + l.texto.charAt(0).toUpperCase()+l.texto.slice(1)+'.'
+    + (quieto ? '<button id="btnFiesta">Ver celebración 🎉</button>' : '')+'</span></div>';
+  $('hojaPago').classList.toggle('campeon', l.nivel===1);
+  if(quieto) $('btnFiesta').onclick = ()=>lanzarFiesta(l.nivel);
+  else lanzarFiesta(l.nivel);
+}
+
+function terminarFiesta(){
+  if(!FIESTA) return;
+  cancelAnimationFrame(FIESTA.cuadro);
+  FIESTA.lienzo.remove();
+  FIESTA = null;
+}
+
+/* Todo se dibuja en un lienzo encima de la pantalla que no estorba los toques
+   y se quita solo. Si el equipo tiene apagadas las animaciones no se lanza sola:
+   queda el mensaje con un botón para verla. */
+function lanzarFiesta(nivel){
+  terminarFiesta();
+  const lienzo = document.createElement('canvas');
+  lienzo.id = 'fiesta'; lienzo.setAttribute('aria-hidden','true');
+  const c = lienzo.getContext('2d');
+  if(!c) return;
+  document.body.appendChild(lienzo);
+  const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio||1);
+  lienzo.width = W*dpr; lienzo.height = H*dpr; c.scale(dpr, dpr);
+
+  const COL = nivel===1 ? ['#FFB020','#FFD36B','#FFF1C2','#FF2E7E','#25D07D','#4DC4FF','#7B4DFF']
+                        : ['#7B4DFF','#FF2E7E','#FFB020','#25D07D','#4DC4FF'];
+  const azar = (a,b)=>a+Math.random()*(b-a), color = ()=>COL[Math.floor(Math.random()*COL.length)];
+  const cosas = [], agenda = [];
+  const en = (seg, fn)=>agenda.push({seg, fn});
+  const fuerza = Math.sqrt(H/800);
+
+  const papel = (x,y,vx,vy)=>cosas.push({t:'papel', x,y,vx,vy, g:520, aire:1.1, a:azar(0,6.3), va:azar(-9,9), w:azar(6,11), h:azar(8,15), col:color(), vida:azar(2.6,4)});
+  const serpentina = (x,y,vx,vy)=>cosas.push({t:'serp', x,y,vx,vy, g:300, aire:1, a:azar(0,6.3), va:azar(5,9), largo:azar(70,130), col:color(), vida:azar(3,4.2)});
+  /* Cañones en las dos esquinas de abajo */
+  const canon = (papeles, serps)=>{
+    for(const lado of [-1,1]){
+      const x = lado<0 ? -5 : W+5;
+      for(let i=0;i<papeles;i++) papel(x, H*.92, -lado*azar(60,Math.min(W*.9,700)), -azar(520,1150)*fuerza);
+      for(let i=0;i<serps;i++)   serpentina(x, H*.9, -lado*azar(80,Math.min(W*.8,600)), -azar(480,900)*fuerza);
+    }
+  };
+  const cohete = (x,y,n)=>{
+    const col = color(), v0 = azar(230,340);
+    cosas.push({t:'flash', x,y,vx:0,vy:0,g:0,aire:0,col,vida:.28});
+    for(let i=0;i<n;i++){
+      const ang = i/n*6.283, v = v0*azar(.75,1.05);
+      cosas.push({t:'chispa', x,y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,g:110,aire:1.5,col:i%4?col:'#FFFFFF',vida:azar(1,1.6)});
+    }
+  };
+  const lluvia = n=>{ for(let i=0;i<n;i++) papel(azar(0,W), azar(-H*.25,-10), azar(-50,50), azar(60,200)); };
+
+  if(nivel===1){
+    en(0, ()=>{ canon(38,8); cohete(W*.5, H*.2, 46); });
+    [.45,.85,1.3,1.8,2.3,2.9,3.5,4.1].forEach(s=>en(s, ()=>cohete(azar(W*.12,W*.88), azar(H*.08,H*.45), 40)));
+    en(1.5, ()=>canon(26,6)); en(3.2, ()=>{ canon(26,6); lluvia(40); });
+  }else if(nivel===2){
+    en(0, ()=>canon(30,6)); en(.5, ()=>cohete(W*.3, H*.22, 32)); en(1, ()=>cohete(W*.7, H*.18, 32)); en(1.5, ()=>lluvia(20));
+  }else{
+    en(0, ()=>canon(22,4)); en(.8, ()=>lluvia(18));
+  }
+
+  const yo = FIESTA = {lienzo, cuadro:0};
+  let antes = 0, t = 0;
+  const paso = ahora=>{
+    if(FIESTA!==yo) return;
+    const dt = antes ? Math.min(.04,(ahora-antes)/1000) : 0; antes = ahora; t += dt;
+    for(let i=agenda.length-1;i>=0;i--) if(agenda[i].seg<=t) agenda.splice(i,1)[0].fn();
+    c.clearRect(0,0,W,H);
+    for(let i=cosas.length-1;i>=0;i--){
+      const p = cosas[i];
+      p.edad = (p.edad||0)+dt;
+      if(p.edad>=p.vida || p.y>H+140){ cosas.splice(i,1); continue; }
+      const roce = Math.exp(-p.aire*dt);
+      p.vx *= roce; p.vy = p.vy*roce + p.g*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.a = (p.a||0)+(p.va||0)*dt;
+      c.globalAlpha = Math.min(1,(p.vida-p.edad)/.6);
+      c.fillStyle = c.strokeStyle = p.col;
+      if(p.t==='papel'){
+        c.save(); c.translate(p.x,p.y); c.rotate(p.a); c.scale(1,Math.cos(p.a*1.7)); c.fillRect(-p.w/2,-p.h/2,p.w,p.h); c.restore();
+      }else if(p.t==='serp'){
+        c.lineWidth = 4; c.lineCap = 'round'; c.beginPath();
+        for(let k=0;k<=14;k++){ const y = k/14*p.largo, x = Math.sin(p.a+k*.75)*9; k ? c.lineTo(p.x+x,p.y+y) : c.moveTo(p.x+x,p.y+y); }
+        c.stroke();
+      }else if(p.t==='chispa'){
+        c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x-p.vx*.07,p.y-p.vy*.07); c.stroke();
+      }else{
+        c.globalAlpha *= .5; c.beginPath(); c.arc(p.x,p.y,14+p.edad*190,0,6.283); c.fill();
+      }
+    }
+    c.globalAlpha = 1;
+    if(cosas.length || agenda.length) yo.cuadro = requestAnimationFrame(paso); else terminarFiesta();
+  };
+  yo.cuadro = requestAnimationFrame(paso);
+}
+
 async function pintarMiLugar(){
   if(!USUARIO || puedeVerEquipo(USUARIO)) return;
   const quien = USUARIO;
@@ -2356,7 +2495,7 @@ async function pintarMiLugar(){
     catch(e){}                                        // sin lugar, el desglose sigue completo
   }
   const caja = $('miLugar');
-  if(caja && USUARIO===quien) caja.innerHTML = htmlMiLugar(MI_LUGAR);
+  if(caja && USUARIO===quien && !$('veloPago').classList.contains('oculto')){ caja.innerHTML = htmlMiLugar(MI_LUGAR); felicitar(MI_LUGAR); }
 }
 
 /* ==============================================================
@@ -3703,7 +3842,7 @@ function salir(porTiempo){
   $('viendo').classList.add('oculto');
   $('avisoCarga').classList.add('oculto');
   ['btnCalcEquipo','btnRankPago','btnAccesos','btnAtras','rotuloGente','listaGente','btnDesglose','veloPago','btnCarga','veloCarga'].forEach(i=>$(i).classList.add('oculto'));
-  $('hojaPago').innerHTML=''; olvidarPagos();
+  terminarFiesta(); $('hojaPago').innerHTML=''; olvidarPagos();
   $('vistaPago').classList.add('oculto'); $('vistaPago').innerHTML='';
   $('hojaCarga').innerHTML=''; CARGA_LISTA=null;
   $('resumenAccesos').classList.add('oculto'); $('listaAccesos').innerHTML='';
